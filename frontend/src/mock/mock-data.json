@@ -1,0 +1,570 @@
+{
+  "_readme": "Mock data. Field names follow docs/api-endpoints.md (PR #1); content follows docs/demo/seed.js (PR #2), with names translated to English. Keys are endpoint names. When the API is ready, only the data source changes.",
+  "auth.login": {
+    "token": "mock-jwt-token",
+    "user": {
+      "id": 1,
+      "name": "Ayşe Yılmaz",
+      "email": "manager@demo.local",
+      "role": "MANAGER"
+    }
+  },
+  "auth.loginStaff": {
+    "token": "mock-jwt-token-staff",
+    "user": {
+      "id": 2,
+      "name": "Mehmet Demir",
+      "email": "staff@demo.local",
+      "role": "STAFF"
+    }
+  },
+  "dashboard.summary": {
+    "totalProducts": 12,
+    "lowStockCount": 2,
+    "openOrdersCount": 1,
+    "totalInventoryValue": 11880.0,
+    "recentMovements": [
+      {
+        "id": 120,
+        "productName": "Milk 1 L",
+        "type": "OUT",
+        "quantity": 6,
+        "createdAt": "2026-11-30T15:00:00Z"
+      },
+      {
+        "id": 115,
+        "productName": "Milk 1 L",
+        "type": "WRITE_OFF",
+        "quantity": 1,
+        "createdAt": "2026-11-29T08:00:00Z"
+      },
+      {
+        "id": 98,
+        "productName": "Milk 1 L",
+        "type": "IN",
+        "quantity": 36,
+        "createdAt": "2026-11-26T06:00:00Z"
+      }
+    ]
+  },
+  "products": [
+    {
+      "id": 1,
+      "sku": "SUT-001",
+      "barcode": "2000000000011",
+      "name": "Milk 1 L",
+      "category": "Dairy",
+      "unit": "pcs",
+      "unitPrice": 32.5,
+      "currentStock": 18,
+      "minStockLevel": 12,
+      "maxStockLevel": 48,
+      "reorderStrategy": "DAILY_CONSUMPTION",
+      "supplierId": 1,
+      "supplierName": "Aegean Dairy",
+      "isLowStock": false,
+      "updatedAt": "2026-12-01T08:00:00Z"
+    },
+    {
+      "id": 2,
+      "sku": "SUT-002",
+      "barcode": "2000000000028",
+      "name": "Yogurt 1 kg",
+      "category": "Dairy",
+      "unit": "pcs",
+      "unitPrice": 55,
+      "currentStock": 8,
+      "minStockLevel": 6,
+      "maxStockLevel": 24,
+      "reorderStrategy": "FIXED_MIN_MAX",
+      "supplierId": 1,
+      "supplierName": "Aegean Dairy",
+      "isLowStock": false,
+      "updatedAt": "2026-12-01T08:00:00Z"
+    },
+    {
+      "id": 3,
+      "sku": "SUT-003",
+      "barcode": "2000000000035",
+      "name": "White Cheese 500 g",
+      "category": "Dairy",
+      "unit": "pcs",
+      "unitPrice": 120,
+      "currentStock": 4,
+      "minStockLevel": 5,
+      "maxStockLevel": 20,
+      "reorderStrategy": "FIXED_MIN_MAX",
+      "supplierId": 1,
+      "supplierName": "Aegean Dairy",
+      "isLowStock": true,
+      "updatedAt": "2026-12-01T08:00:00Z"
+    },
+    {
+      "id": 4,
+      "sku": "GDA-001",
+      "barcode": "2000000000042",
+      "name": "Rice 1 kg",
+      "category": "Dry Food",
+      "unit": "pcs",
+      "unitPrice": 65,
+      "currentStock": 25,
+      "minStockLevel": 10,
+      "maxStockLevel": 40,
+      "reorderStrategy": "LEAD_TIME_CONSUMPTION",
+      "supplierId": 2,
+      "supplierName": "Anatolia Food Wholesale",
+      "isLowStock": false,
+      "updatedAt": "2026-12-01T08:00:00Z"
+    },
+    {
+      "id": 5,
+      "sku": "GDA-002",
+      "barcode": "2000000000059",
+      "name": "Pasta 500 g",
+      "category": "Dry Food",
+      "unit": "pcs",
+      "unitPrice": 22,
+      "currentStock": 30,
+      "minStockLevel": 15,
+      "maxStockLevel": 60,
+      "reorderStrategy": "DAILY_CONSUMPTION",
+      "supplierId": 2,
+      "supplierName": "Anatolia Food Wholesale",
+      "isLowStock": false,
+      "updatedAt": "2026-12-01T08:00:00Z"
+    },
+    {
+      "id": 6,
+      "sku": "GDA-003",
+      "barcode": "2000000000066",
+      "name": "Sunflower Oil 1 L",
+      "category": "Dry Food",
+      "unit": "pcs",
+      "unitPrice": 95,
+      "currentStock": 6,
+      "minStockLevel": 8,
+      "maxStockLevel": 36,
+      "reorderStrategy": "FIXED_MIN_MAX",
+      "supplierId": 2,
+      "supplierName": "Anatolia Food Wholesale",
+      "isLowStock": true,
+      "updatedAt": "2026-12-01T08:00:00Z"
+    },
+    {
+      "id": 7,
+      "sku": "GDA-004",
+      "barcode": "2000000000073",
+      "name": "Granulated Sugar 1 kg",
+      "category": "Dry Food",
+      "unit": "pcs",
+      "unitPrice": 45,
+      "currentStock": 22,
+      "minStockLevel": 10,
+      "maxStockLevel": 40,
+      "reorderStrategy": "LEAD_TIME_CONSUMPTION",
+      "supplierId": 2,
+      "supplierName": "Anatolia Food Wholesale",
+      "isLowStock": false,
+      "updatedAt": "2026-12-01T08:00:00Z"
+    },
+    {
+      "id": 8,
+      "sku": "GDA-005",
+      "barcode": "2000000000080",
+      "name": "Black Tea 1 kg",
+      "category": "Dry Food",
+      "unit": "pcs",
+      "unitPrice": 210,
+      "currentStock": 12,
+      "minStockLevel": 5,
+      "maxStockLevel": 30,
+      "reorderStrategy": "FIXED_MIN_MAX",
+      "supplierId": 2,
+      "supplierName": "Anatolia Food Wholesale",
+      "isLowStock": false,
+      "updatedAt": "2026-12-01T08:00:00Z"
+    },
+    {
+      "id": 9,
+      "sku": "TMZ-001",
+      "barcode": "2000000000097",
+      "name": "Dish Soap 750 ml",
+      "category": "Cleaning",
+      "unit": "pcs",
+      "unitPrice": 60,
+      "currentStock": 14,
+      "minStockLevel": 6,
+      "maxStockLevel": 30,
+      "reorderStrategy": "LEAD_TIME_CONSUMPTION",
+      "supplierId": 3,
+      "supplierName": "Marmara Cleaning Supplies",
+      "isLowStock": false,
+      "updatedAt": "2026-12-01T08:00:00Z"
+    },
+    {
+      "id": 10,
+      "sku": "TMZ-002",
+      "barcode": "2000000000103",
+      "name": "Toilet Paper 16-pack",
+      "category": "Cleaning",
+      "unit": "pack",
+      "unitPrice": 180,
+      "currentStock": 9,
+      "minStockLevel": 5,
+      "maxStockLevel": 24,
+      "reorderStrategy": "FIXED_MIN_MAX",
+      "supplierId": 3,
+      "supplierName": "Marmara Cleaning Supplies",
+      "isLowStock": false,
+      "updatedAt": "2026-12-01T08:00:00Z"
+    },
+    {
+      "id": 11,
+      "sku": "TMZ-003",
+      "barcode": "2000000000110",
+      "name": "Trash Bags (roll)",
+      "category": "Cleaning",
+      "unit": "pack",
+      "unitPrice": 40,
+      "currentStock": 20,
+      "minStockLevel": 8,
+      "maxStockLevel": 36,
+      "reorderStrategy": "LEAD_TIME_CONSUMPTION",
+      "supplierId": 3,
+      "supplierName": "Marmara Cleaning Supplies",
+      "isLowStock": false,
+      "updatedAt": "2026-12-01T08:00:00Z"
+    },
+    {
+      "id": 12,
+      "sku": "TMZ-004",
+      "barcode": "2000000000127",
+      "name": "Liquid Hand Soap 1 L",
+      "category": "Cleaning",
+      "unit": "pcs",
+      "unitPrice": 75,
+      "currentStock": 10,
+      "minStockLevel": 4,
+      "maxStockLevel": 24,
+      "reorderStrategy": "FIXED_MIN_MAX",
+      "supplierId": 3,
+      "supplierName": "Marmara Cleaning Supplies",
+      "isLowStock": false,
+      "updatedAt": "2026-12-01T08:00:00Z"
+    }
+  ],
+  "suppliers": [
+    {
+      "id": 1,
+      "name": "Aegean Dairy",
+      "contactName": "Hasan Çelik",
+      "email": "siparis@egesut.example",
+      "phone": "0232 000 00 01",
+      "leadTimeDays": 1
+    },
+    {
+      "id": 2,
+      "name": "Anatolia Food Wholesale",
+      "contactName": "Elif Aydın",
+      "email": "siparis@anadolugida.example",
+      "phone": "0212 000 00 02",
+      "leadTimeDays": 2
+    },
+    {
+      "id": 3,
+      "name": "Marmara Cleaning Supplies",
+      "contactName": "Burak Şahin",
+      "email": "siparis@marmaratemizlik.example",
+      "phone": "0216 000 00 03",
+      "leadTimeDays": 5
+    }
+  ],
+  "stockMovements": [
+    {
+      "id": 120,
+      "productId": 1,
+      "productName": "Milk 1 L",
+      "userId": 3,
+      "userName": "Zeynep Kaya",
+      "type": "OUT",
+      "quantity": 6,
+      "note": "Daily sales",
+      "createdAt": "2026-11-30T15:00:00Z"
+    },
+    {
+      "id": 115,
+      "productId": 1,
+      "productName": "Milk 1 L",
+      "userId": 2,
+      "userName": "Mehmet Demir",
+      "type": "WRITE_OFF",
+      "quantity": 1,
+      "note": "Damaged packaging",
+      "createdAt": "2026-11-29T08:00:00Z"
+    },
+    {
+      "id": 98,
+      "productId": 1,
+      "productName": "Milk 1 L",
+      "userId": 1,
+      "userName": "Ayşe Yılmaz",
+      "type": "IN",
+      "quantity": 36,
+      "note": "Order #3 received",
+      "createdAt": "2026-11-26T06:00:00Z"
+    },
+    {
+      "id": 97,
+      "productId": 3,
+      "productName": "White Cheese 500 g",
+      "userId": 2,
+      "userName": "Mehmet Demir",
+      "type": "OUT",
+      "quantity": 1,
+      "note": "Daily sales",
+      "createdAt": "2026-11-30T15:00:00Z"
+    },
+    {
+      "id": 96,
+      "productId": 2,
+      "productName": "Yogurt 1 kg",
+      "userId": 2,
+      "userName": "Mehmet Demir",
+      "type": "WRITE_OFF",
+      "quantity": 2,
+      "note": "Expired",
+      "createdAt": "2026-11-27T08:00:00Z"
+    }
+  ],
+  "purchaseOrders": [
+    {
+      "id": 4,
+      "supplierId": 3,
+      "supplierName": "Marmara Cleaning Supplies",
+      "createdById": 1,
+      "createdByName": "Ayşe Yılmaz",
+      "status": "SENT",
+      "totalAmount": 1760,
+      "createdAt": "2026-11-29T00:00:00Z",
+      "updatedAt": "2026-11-29T12:00:00Z",
+      "items": [
+        {
+          "id": 7,
+          "productId": 10,
+          "productName": "Toilet Paper 16-pack",
+          "quantity": 10,
+          "unitCost": 140
+        },
+        {
+          "id": 8,
+          "productId": 11,
+          "productName": "Trash Bags (roll)",
+          "quantity": 12,
+          "unitCost": 30
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "supplierId": 2,
+      "supplierName": "Anatolia Food Wholesale",
+      "createdById": 1,
+      "createdByName": "Ayşe Yılmaz",
+      "status": "CANCELLED",
+      "totalAmount": 1700,
+      "createdAt": "2026-11-20T00:00:00Z",
+      "updatedAt": "2026-11-21T00:00:00Z",
+      "items": [
+        {
+          "id": 9,
+          "productId": 8,
+          "productName": "Black Tea 1 kg",
+          "quantity": 10,
+          "unitCost": 170
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "supplierId": 1,
+      "supplierName": "Aegean Dairy",
+      "createdById": 1,
+      "createdByName": "Ayşe Yılmaz",
+      "status": "DELIVERED",
+      "totalAmount": 936,
+      "createdAt": "2026-11-25T00:00:00Z",
+      "updatedAt": "2026-11-26T09:00:00Z",
+      "items": [
+        {
+          "id": 5,
+          "productId": 1,
+          "productName": "Milk 1 L",
+          "quantity": 36,
+          "unitCost": 26
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "supplierId": 2,
+      "supplierName": "Anatolia Food Wholesale",
+      "createdById": 1,
+      "createdByName": "Ayşe Yılmaz",
+      "status": "DELIVERED",
+      "totalAmount": 2984,
+      "createdAt": "2026-11-23T00:00:00Z",
+      "updatedAt": "2026-11-25T09:00:00Z",
+      "items": [
+        {
+          "id": 2,
+          "productId": 4,
+          "productName": "Rice 1 kg",
+          "quantity": 30,
+          "unitCost": 52
+        },
+        {
+          "id": 3,
+          "productId": 5,
+          "productName": "Pasta 500 g",
+          "quantity": 40,
+          "unitCost": 17.6
+        },
+        {
+          "id": 4,
+          "productId": 7,
+          "productName": "Granulated Sugar 1 kg",
+          "quantity": 20,
+          "unitCost": 36
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "supplierId": 1,
+      "supplierName": "Aegean Dairy",
+      "createdById": 1,
+      "createdByName": "Ayşe Yılmaz",
+      "status": "DELIVERED",
+      "totalAmount": 1552,
+      "createdAt": "2026-11-20T00:00:00Z",
+      "updatedAt": "2026-11-21T09:00:00Z",
+      "items": [
+        {
+          "id": 1,
+          "productId": 1,
+          "productName": "Milk 1 L",
+          "quantity": 36,
+          "unitCost": 26
+        },
+        {
+          "id": 6,
+          "productId": 2,
+          "productName": "Yogurt 1 kg",
+          "quantity": 14,
+          "unitCost": 44
+        }
+      ]
+    }
+  ],
+  "alerts": [
+    {
+      "id": 1,
+      "productId": 3,
+      "productName": "White Cheese 500 g",
+      "supplierId": 1,
+      "currentStock": 4,
+      "minStockLevel": 5,
+      "suggestedQuantity": 16,
+      "strategyUsed": "FIXED_MIN_MAX",
+      "isResolved": false,
+      "createdAt": "2026-11-29T15:00:00Z",
+      "resolvedAt": null
+    },
+    {
+      "id": 2,
+      "productId": 6,
+      "productName": "Sunflower Oil 1 L",
+      "supplierId": 2,
+      "currentStock": 6,
+      "minStockLevel": 8,
+      "suggestedQuantity": 30,
+      "strategyUsed": "FIXED_MIN_MAX",
+      "isResolved": false,
+      "createdAt": "2026-11-29T15:00:00Z",
+      "resolvedAt": null
+    },
+    {
+      "id": 3,
+      "productId": 1,
+      "productName": "Milk 1 L",
+      "supplierId": 1,
+      "currentStock": 8,
+      "minStockLevel": 12,
+      "suggestedQuantity": 42,
+      "strategyUsed": "DAILY_CONSUMPTION",
+      "isResolved": true,
+      "createdAt": "2026-11-20T15:00:00Z",
+      "resolvedAt": "2026-11-21T06:00:00Z"
+    },
+    {
+      "id": 4,
+      "productId": 4,
+      "productName": "Rice 1 kg",
+      "supplierId": 2,
+      "currentStock": 9,
+      "minStockLevel": 10,
+      "suggestedQuantity": 4,
+      "strategyUsed": "LEAD_TIME_CONSUMPTION",
+      "isResolved": true,
+      "createdAt": "2026-11-23T15:00:00Z",
+      "resolvedAt": "2026-11-25T06:00:00Z"
+    },
+    {
+      "id": 5,
+      "productId": 5,
+      "productName": "Pasta 500 g",
+      "supplierId": 2,
+      "currentStock": 15,
+      "minStockLevel": 15,
+      "suggestedQuantity": 28,
+      "strategyUsed": "DAILY_CONSUMPTION",
+      "isResolved": true,
+      "createdAt": "2026-11-24T15:00:00Z",
+      "resolvedAt": "2026-11-25T06:00:00Z"
+    }
+  ],
+  "reorderSuggestions": [
+    {
+      "productId": 3,
+      "productName": "White Cheese 500 g",
+      "supplierId": 1,
+      "supplierName": "Aegean Dairy",
+      "currentStock": 4,
+      "minStockLevel": 5,
+      "maxStockLevel": 20,
+      "suggestedQuantity": 16,
+      "strategyUsed": "FIXED_MIN_MAX"
+    },
+    {
+      "productId": 6,
+      "productName": "Sunflower Oil 1 L",
+      "supplierId": 2,
+      "supplierName": "Anatolia Food Wholesale",
+      "currentStock": 6,
+      "minStockLevel": 8,
+      "maxStockLevel": 36,
+      "suggestedQuantity": 30,
+      "strategyUsed": "FIXED_MIN_MAX"
+    }
+  ],
+  "errors": {
+    "insufficientStock": {
+      "error": "INSUFFICIENT_STOCK",
+      "message": "Cannot deduct 10 units; only 4 units in stock for product ID 3."
+    },
+    "unauthorized": {
+      "error": "UNAUTHORIZED",
+      "message": "Missing, invalid or expired token."
+    }
+  }
+}
