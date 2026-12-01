@@ -10,11 +10,11 @@ Wireframes: 10 screens on the Design canvas. Navigation between screens works in
 |---|--------|-----------------|------|---------------|-----|---------------|
 | 1 | Login | `/login` | Everyone | UC1 / FR1 | `POST /api/auth/login` | `auth.login`, `auth.loginStaff` |
 | 2 | Dashboard | `/` | Staff, Manager | UC11 / FR12 | `GET /api/dashboard/summary` | `dashboard.summary` |
-| 3 | Product list | `/products` | Staff, Manager (add, edit, delete: Manager) | UC2 | `GET /api/products`, `DELETE /api/products/:id` | `products` |
+| 3 | Product list | `/products` | Staff, Manager (add, edit, deactivate: Manager) | UC2 | `GET /api/products`, `DELETE /api/products/:id` | `products` |
 | 4 | Add / edit product | `/products/new`, `/products/:id/edit` | Manager | UC2 | `POST /api/products`, `PUT /api/products/:id` | `products`, `suppliers` |
 | 5 | Stock in / out + QR scan | `/movements/new` | Staff, Manager | UC4, UC5 / FR4, FR5, FR6 | `GET /api/products/barcode/:barcode`, `POST /api/stock-movements` | `products`, `errors.insufficientStock` |
 | 6 | Low-stock alerts + reorder suggestions | `/alerts` | Alerts: Staff, Manager · Suggestions: Manager | UC6, UC7 / FR7, FR8 | `GET /api/alerts`, `PATCH /api/alerts/:id/resolve`, `GET /api/reorder-suggestions` | `alerts`, `reorderSuggestions` |
-| 7 | Order tracking | `/orders` | Manager | UC9, UC10 / FR10, FR11 | `GET /api/purchase-orders`, `PATCH /api/purchase-orders/:id/status` | `purchaseOrders` |
+| 7 | Order tracking | `/orders` | Staff (read-only), Manager (create, change status) | UC9, UC10 / FR10, FR11 | `GET /api/purchase-orders`, `PATCH /api/purchase-orders/:id/status` | `purchaseOrders` |
 | 8 | New order | `/orders/new` | Manager | UC8 / FR9 | `POST /api/purchase-orders`, `GET /api/reorder-suggestions` | `suppliers`, `products`, `reorderSuggestions` |
 | 9 | Suppliers | `/suppliers` | Manager | UC3 | `GET/POST /api/suppliers`, `PUT/DELETE /api/suppliers/:id` | `suppliers` |
 | 10 | Movement history | `/movements` | Staff, Manager | UC12 / FR13 | `GET /api/stock-movements` | `stockMovements` |
@@ -36,7 +36,7 @@ Wireframes: 10 screens on the Design canvas. Navigation between screens works in
 
 ## Visibility by role
 
-- **Staff:** dashboard, product list (read-only), stock movement, alert list, movement history.
+- **Staff:** dashboard, product list (read-only), stock movement, alert list, purchase orders (read-only), movement history.
 - **Manager:** everything Staff sees, plus product and supplier management, reorder suggestions, creating orders and changing their status, and marking alerts as resolved.
 - The role comes from `user.role` in the login response. The API returns `403` for unauthorised requests.
 
@@ -48,9 +48,18 @@ Wireframes: 10 screens on the Design canvas. Navigation between screens works in
 - `400`: not enough stock, invalid order status change, validation error. Show the `message` field.
 - Empty list: short explanation and the related add button.
 
-## Open points (to agree with Eray and Zülal)
+## Decisions (former open points)
 
-- Deleting a product: block it if the product has stock movements, or deactivate it instead (asked to Eray in the group chat). The warning text on the product list depends on the answer.
-- The API examples still contain `cafe` email addresses (`manager@cafe.local`). The wireframes and mock data use the demo accounts (`manager@demo.local`).
-- `GET /api/dashboard/summary` has no open-order details. The dashboard card uses `GET /api/purchase-orders?status=SENT`.
-- Product, supplier and category names and movement notes in `docs/demo/seed.js` are in Turkish. The wireframes and mock data use English names. Both should use the same language before the demo.
+- **Deleting a product deactivates it** (`isActive = false`); its movements, orders and alerts are kept. The product list shows *Deactivate* with a confirmation instead of *Delete*.
+- **Initial stock** on the product form is saved as a *Stock In* movement with the note *Opening stock*; when editing, the current stock is read-only.
+- The API examples use the demo accounts and demo data (`manager@demo.local`, Milk 1 L, Aegean Dairy).
+- The dashboard's open-order card uses `GET /api/purchase-orders?status=DRAFT,SENT,CONFIRMED`; "open" means not yet delivered or cancelled.
+- An order can be marked *Delivered* from *Sent* or *Confirmed*.
+- `docs/demo/seed.js`, the demo QR labels, the wireframes and the mock data all use the same English names.
+
+## Wireframe updates still to make on the Design canvas
+
+- Screen 3: rename the *Delete* action to *Deactivate* and remove the "to be decided" note.
+- Screen 4: barcode placeholder `2000000000015` (corrected check digit); strategy placeholder `DAILY_CONSUMPTION` for Milk 1 L.
+- Screen 7: change the footnote to "Staff sees this screen read-only".
+- Screen 10: the *7 days ago* sale of Milk 1 L is −5 in the seed data, not −7.

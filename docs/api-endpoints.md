@@ -16,17 +16,17 @@ All error responses return a consistent JSON structure:
 ```json
 {
   "error": "INSUFFICIENT_STOCK",
-  "message": "Cannot deduct 10 units; only 4 units in stock for product ID 1."
+  "message": "Cannot deduct 10 units; only 4 units in stock for product ID 3."
 }
 ```
 
 | Status | Meaning |
 | :--- | :--- |
-| `400 Bad Request` | Validation error, insufficient stock, or invalid order state transition |
+| `400 Bad Request` | Validation error, insufficient stock, movement for a deactivated product, or invalid order state transition |
 | `401 Unauthorized` | Missing, invalid, or expired JWT token |
 | `403 Forbidden` | Authenticated user lacks required role (`MANAGER`) |
 | `404 Not Found` | Resource (product, barcode, order, supplier) does not exist |
-| `409 Conflict` | Duplicate `sku`, `barcode`, or `email` |
+| `409 Conflict` | Duplicate `sku`, `barcode`, or `email`; deleting a supplier that has purchase orders |
 
 ---
 
@@ -49,8 +49,8 @@ Authenticates a user and returns a JWT token.
 **Request Body:**
 ```json
 {
-  "email": "manager@cafe.local",
-  "password": "Password123!"
+  "email": "manager@demo.local",
+  "password": "Demo1234!"
 }
 ```
 
@@ -60,8 +60,8 @@ Authenticates a user and returns a JWT token.
   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
   "user": {
     "id": 1,
-    "name": "Ahmet Demir",
-    "email": "manager@cafe.local",
+    "name": "Ayşe Yılmaz",
+    "email": "manager@demo.local",
     "role": "MANAGER"
   }
 }
@@ -75,22 +75,22 @@ Returns the currently authenticated user profile.
 ## 3. Dashboard
 
 ### `GET /api/dashboard/summary` `[MANAGER, STAFF]`
-Returns top-level KPIs and recent activity for the dashboard screen.
+Returns top-level KPIs and recent activity for the dashboard screen. `lowStockCount` counts active products with `currentStock <= minStockLevel`; `openOrdersCount` counts purchase orders in `DRAFT`, `SENT` or `CONFIRMED`; `totalInventoryValue` is the sum of `currentStock × unitPrice` over active products; `recentMovements` holds the latest 10 movements.
 
 **Response (`200 OK`):**
 ```json
 {
-  "totalProducts": 28,
-  "lowStockCount": 4,
-  "openOrdersCount": 2,
-  "totalInventoryValue": 24850.00,
+  "totalProducts": 12,
+  "lowStockCount": 2,
+  "openOrdersCount": 1,
+  "totalInventoryValue": 11880.00,
   "recentMovements": [
     {
-      "id": 102,
-      "productName": "Espresso Beans 1kg",
+      "id": 120,
+      "productName": "Milk 1 L",
       "type": "OUT",
-      "quantity": 2,
-      "createdAt": "2026-12-01T11:30:00Z"
+      "quantity": 6,
+      "createdAt": "2026-11-30T15:00:00Z"
     }
   ]
 }
@@ -101,27 +101,28 @@ Returns top-level KPIs and recent activity for the dashboard screen.
 ## 4. Products
 
 ### `GET /api/products` `[MANAGER, STAFF]`
-Lists all products. Supports optional query filters: `?search=milk&category=Dairy&lowStock=true`.
+Lists active products. Supports optional query filters: `?search=milk&category=Dairy&lowStock=true`. Deactivated products are included only with `?includeInactive=true`.
 
 **Response (`200 OK`):**
 ```json
 [
   {
     "id": 1,
-    "sku": "COF-001",
-    "barcode": "8690001234567",
-    "name": "Espresso Beans 1kg",
-    "category": "Coffee",
-    "unit": "kg",
-    "unitPrice": 420.00,
-    "currentStock": 4,
-    "minStockLevel": 5,
-    "maxStockLevel": 20,
-    "reorderStrategy": "FIXED_MIN_MAX",
-    "supplierId": 2,
-    "supplierName": "Anatolia Coffee Roasters",
-    "isLowStock": true,
-    "updatedAt": "2026-12-01T10:15:00Z"
+    "sku": "SUT-001",
+    "barcode": "2000000000015",
+    "name": "Milk 1 L",
+    "category": "Dairy",
+    "unit": "pcs",
+    "unitPrice": 32.50,
+    "currentStock": 18,
+    "minStockLevel": 12,
+    "maxStockLevel": 48,
+    "reorderStrategy": "DAILY_CONSUMPTION",
+    "supplierId": 1,
+    "supplierName": "Aegean Dairy",
+    "isLowStock": false,
+    "isActive": true,
+    "updatedAt": "2026-12-01T08:00:00Z"
   }
 ]
 ```
@@ -130,24 +131,24 @@ Lists all products. Supports optional query filters: `?search=milk&category=Dair
 Returns a single product by ID.
 
 ### `GET /api/products/barcode/:barcode` `[MANAGER, STAFF]`
-Looks up a product by scanned barcode or QR code (used by `html5-qrcode` scanner). Returns `404 Not Found` if unregistered.
+Looks up an active product by scanned barcode or QR code (used by `html5-qrcode` scanner). Returns `404 Not Found` if unregistered or deactivated.
 
 ### `POST /api/products` `[MANAGER]`
-Creates a new product.
+Creates a new product. `currentStock` is not accepted: the product starts at 0. If the optional `initialStock` is above 0, the same transaction records it as an `IN` stock movement with the note `Opening stock`, so every unit on hand has a movement behind it.
 
 **Request Body:**
 ```json
 {
-  "sku": "DAI-001",
-  "barcode": "8690007654321",
-  "name": "Whole Milk 1L",
+  "sku": "SUT-004",
+  "barcode": "2000000000138",
+  "name": "Butter 250 g",
   "category": "Dairy",
-  "unit": "L",
-  "unitPrice": 45.00,
-  "currentStock": 18,
-  "minStockLevel": 10,
-  "maxStockLevel": 36,
-  "reorderStrategy": "DAILY_CONSUMPTION",
+  "unit": "pcs",
+  "unitPrice": 85.00,
+  "initialStock": 10,
+  "minStockLevel": 4,
+  "maxStockLevel": 16,
+  "reorderStrategy": "FIXED_MIN_MAX",
   "supplierId": 1
 }
 ```
@@ -155,10 +156,10 @@ Creates a new product.
 **Response (`201 Created`):** Created product object.
 
 ### `PUT /api/products/:id` `[MANAGER]`
-Updates product details, stock thresholds, supplier, or `reorderStrategy`.
+Updates product details, stock thresholds, supplier, or `reorderStrategy`. `currentStock` cannot be changed here; quantities change only through stock movements.
 
 ### `DELETE /api/products/:id` `[MANAGER]`
-Deletes a product (`204 No Content`).
+Deactivates a product (`isActive = false`, `204 No Content`). Products are never hard-deleted, so their stock movements, order lines and alerts stay in the history. A deactivated product is hidden from lists and barcode lookup, and new movements for it are rejected with `400`.
 
 ---
 
@@ -171,29 +172,29 @@ Lists stock movement history. Optional filters: `?productId=1&type=OUT&limit=50`
 ```json
 [
   {
-    "id": 101,
+    "id": 120,
     "productId": 1,
-    "productName": "Espresso Beans 1kg",
-    "userId": 2,
-    "userName": "Selin Kaya",
+    "productName": "Milk 1 L",
+    "userId": 3,
+    "userName": "Zeynep Kaya",
     "type": "OUT",
-    "quantity": 2,
-    "note": "Morning shift usage",
-    "createdAt": "2026-12-01T09:45:00Z"
+    "quantity": 6,
+    "note": "Daily sales",
+    "createdAt": "2026-11-30T15:00:00Z"
   }
 ]
 ```
 
 ### `POST /api/stock-movements` `[MANAGER, STAFF]`
-Records an `IN`, `OUT`, or `WRITE_OFF` movement inside a database transaction, updates `products.currentStock`, and publishes the `stockChanged` event to **LowStockAlert (Observer)**.
+Records an `IN`, `OUT`, or `WRITE_OFF` movement inside a database transaction, updates `products.currentStock`, and publishes the `stockChanged` event to **LowStockAlert (Observer)**. `quantity` must be a whole number above 0; `OUT` and `WRITE_OFF` return `400 INSUFFICIENT_STOCK` if `quantity > currentStock`. Movements cannot be edited or deleted.
 
 **Request Body:**
 ```json
 {
   "productId": 1,
   "type": "OUT",
-  "quantity": 2,
-  "note": "Morning shift usage"
+  "quantity": 6,
+  "note": "Morning sales"
 }
 ```
 
@@ -201,15 +202,15 @@ Records an `IN`, `OUT`, or `WRITE_OFF` movement inside a database transaction, u
 ```json
 {
   "movement": {
-    "id": 102,
+    "id": 121,
     "productId": 1,
     "userId": 2,
     "type": "OUT",
-    "quantity": 2,
-    "note": "Morning shift usage",
-    "createdAt": "2026-12-01T11:30:00Z"
+    "quantity": 6,
+    "note": "Morning sales",
+    "createdAt": "2026-12-01T09:30:00Z"
   },
-  "updatedStock": 3,
+  "updatedStock": 12,
   "lowStockAlertTriggered": true
 }
 ```
@@ -225,12 +226,12 @@ Lists all suppliers.
 ```json
 [
   {
-    "id": 2,
-    "name": "Anatolia Coffee Roasters",
-    "contactName": "Mehmet Yilmaz",
-    "email": "orders@anatoliacoffee.com",
-    "phone": "+90 555 123 4567",
-    "leadTimeDays": 3
+    "id": 1,
+    "name": "Aegean Dairy",
+    "contactName": "Hasan Çelik",
+    "email": "siparis@egesut.example",
+    "phone": "0232 000 00 01",
+    "leadTimeDays": 1
   }
 ]
 ```
@@ -242,35 +243,42 @@ Creates a new supplier.
 Updates supplier contact details or `leadTimeDays`.
 
 ### `DELETE /api/suppliers/:id` `[MANAGER]`
-Deletes a supplier (`204 No Content`). Returns `409 Conflict` if referenced by existing purchase orders.
+Deletes a supplier (`204 No Content`). Products of the supplier keep working with no default supplier (`supplierId = null`). Returns `409 Conflict` if referenced by existing purchase orders.
 
 ---
 
 ## 7. Purchase Orders
 
 ### `GET /api/purchase-orders` `[MANAGER, STAFF]`
-Lists purchase orders with line items. Optional filter: `?status=SENT&supplierId=2`.
+Lists purchase orders with line items. Optional filters: `?status=SENT&supplierId=1`. `status` also accepts a comma-separated list, e.g. `?status=DRAFT,SENT,CONFIRMED` for all open orders.
 
 **Response (`200 OK`):**
 ```json
 [
   {
-    "id": 12,
-    "supplierId": 2,
-    "supplierName": "Anatolia Coffee Roasters",
+    "id": 6,
+    "supplierId": 1,
+    "supplierName": "Aegean Dairy",
     "createdById": 1,
-    "createdByName": "Ahmet Demir",
+    "createdByName": "Ayşe Yılmaz",
     "status": "SENT",
-    "totalAmount": 4800.00,
-    "createdAt": "2026-12-01T08:00:00Z",
-    "updatedAt": "2026-12-01T08:30:00Z",
+    "totalAmount": 2628.00,
+    "createdAt": "2026-12-01T10:00:00Z",
+    "updatedAt": "2026-12-01T10:30:00Z",
     "items": [
       {
-        "id": 21,
+        "id": 10,
         "productId": 1,
-        "productName": "Espresso Beans 1kg",
+        "productName": "Milk 1 L",
+        "quantity": 42,
+        "unitCost": 26.00
+      },
+      {
+        "id": 11,
+        "productId": 3,
+        "productName": "White Cheese 500 g",
         "quantity": 16,
-        "unitCost": 300.00
+        "unitCost": 96.00
       }
     ]
   }
@@ -283,22 +291,29 @@ Creates a new purchase order in `DRAFT` status.
 **Request Body:**
 ```json
 {
-  "supplierId": 2,
+  "supplierId": 1,
   "items": [
     {
       "productId": 1,
+      "quantity": 42,
+      "unitCost": 26.00
+    },
+    {
+      "productId": 3,
       "quantity": 16,
-      "unitCost": 300.00
+      "unitCost": 96.00
     }
   ]
 }
 ```
 
+At least one line is required; every line needs `quantity > 0` and `unitCost >= 0`. The server calculates `totalAmount` (sum of `quantity × unitCost`).
+
 **Response (`201 Created`):** Created purchase order object.
 
 ### `PATCH /api/purchase-orders/:id/status` `[MANAGER]`
 Transitions a purchase order along the state machine:
-`DRAFT -> SENT -> CONFIRMED -> DELIVERED` (or `-> CANCELLED` from `DRAFT`, `SENT`, or `CONFIRMED`).
+`DRAFT -> SENT -> CONFIRMED -> DELIVERED`, `SENT -> DELIVERED` (the supplier delivers without a separate confirmation), or `-> CANCELLED` from `DRAFT`, `SENT`, or `CONFIRMED`. `DELIVERED` and `CANCELLED` are final.
 
 > **Side Effect:** Transitioning to `DELIVERED` atomically creates `IN` stock movements for each item, updates `products.currentStock`, and resolves open low-stock alerts if stock rises above `minStockLevel`.
 
@@ -322,23 +337,23 @@ Lists alerts generated by the **Observer** (`LowStockAlert`). Optional filter: `
 ```json
 [
   {
-    "id": 7,
+    "id": 6,
     "productId": 1,
-    "productName": "Espresso Beans 1kg",
-    "supplierId": 2,
-    "currentStock": 3,
-    "minStockLevel": 5,
-    "suggestedQuantity": 17,
-    "strategyUsed": "FIXED_MIN_MAX",
+    "productName": "Milk 1 L",
+    "supplierId": 1,
+    "currentStock": 12,
+    "minStockLevel": 12,
+    "suggestedQuantity": 42,
+    "strategyUsed": "DAILY_CONSUMPTION",
     "isResolved": false,
-    "createdAt": "2026-12-01T11:30:00Z",
+    "createdAt": "2026-12-01T09:30:00Z",
     "resolvedAt": null
   }
 ]
 ```
 
 ### `PATCH /api/alerts/:id/resolve` `[MANAGER]`
-Marks an alert as resolved (`isResolved: true`).
+Marks an alert as resolved manually (`isResolved: true`, `resolvedAt` = now). Alerts are also resolved automatically when a movement or delivery brings the stock above `minStockLevel`.
 
 ### `GET /api/reorder-suggestions` `[MANAGER]`
 Computes real-time restock recommendations for all low-stock products using the **Strategy** module (`ReorderSuggestion`). Optional override query: `?strategy=FIXED_MIN_MAX|DAILY_CONSUMPTION|LEAD_TIME_CONSUMPTION`.
@@ -347,14 +362,14 @@ Computes real-time restock recommendations for all low-stock products using the 
 ```json
 [
   {
-    "productId": 1,
-    "productName": "Espresso Beans 1kg",
-    "supplierId": 2,
-    "supplierName": "Anatolia Coffee Roasters",
-    "currentStock": 3,
+    "productId": 3,
+    "productName": "White Cheese 500 g",
+    "supplierId": 1,
+    "supplierName": "Aegean Dairy",
+    "currentStock": 4,
     "minStockLevel": 5,
     "maxStockLevel": 20,
-    "suggestedQuantity": 17,
+    "suggestedQuantity": 16,
     "strategyUsed": "FIXED_MIN_MAX"
   }
 ]

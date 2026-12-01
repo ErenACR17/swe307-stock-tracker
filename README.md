@@ -9,14 +9,14 @@ A web application that helps small businesses manage products, suppliers and sto
 
 - **Product and stock management:** add, edit and list products; record stock in, stock out and write-offs.
 - **Barcode / QR stock entry:** register stock movements by scanning a code.
-- **Low-stock alerts:** automatic warning when an item falls below its reorder level, with a reorder suggestion.
+- **Low-stock alerts:** automatic warning when an item reaches or falls below its minimum stock level, with a reorder suggestion.
 - **Supplier management:** keep supplier records linked to products.
-- **Purchase order tracking:** create orders and follow their status (created → sent → delivered).
+- **Purchase order tracking:** create orders and follow their status (draft → sent → confirmed → delivered, or cancelled).
 - **Dashboard:** overview of stock levels, alerts and open orders.
 
 ## Technology Stack
 
-> TODO: confirm with the System Architect and update this table. The values below are the planned stack.
+Decided on 30 Nov 2026 by the System Architect – details and reasons in `docs/architecture/technology-stack.md`.
 
 | Layer | Technology |
 |---|---|
@@ -38,8 +38,13 @@ swe307-stock-tracker/
 ├── frontend/         # User interface
 ├── tests/            # Test cases and automated tests
 └── docs/
+    ├── api-endpoints.md     # REST API contract
+    ├── database-schema.md   # Database design and Prisma schema
+    ├── architecture/ # Architecture, technology stack, alternatives
+    ├── demo/         # Demo data, demo scenario, seed script, QR labels
+    ├── ui/           # Screen list
     ├── report/       # Report sections 5.1 – 5.15
-    ├── diagrams/     # UML, DFD, ER and architecture diagrams
+    ├── diagrams/     # UML, DFD, ER and architecture diagrams, wireframes
     └── slides-video/ # Presentation and demo video material
 ```
 
@@ -60,36 +65,39 @@ git clone https://github.com/ErenACR17/swe307-stock-tracker.git
 cd swe307-stock-tracker
 ```
 
-### 2. Set up the database
+### 2. Set up the database and run the backend
 
 ```bash
-# Create the database, then run the schema and demo data scripts
 createdb stock_tracker
-# TODO: add the schema and seed commands
-```
-
-### 3. Run the backend
-
-```bash
 cd backend
 npm install
-cp .env.example .env      # TODO: fill in the database connection values
+cp .env.example .env      # set DATABASE_URL and JWT_SECRET
+npx prisma migrate dev    # creates the tables from prisma/schema.prisma
+node prisma/seed.js       # loads the demo data (deletes existing data first)
 npm start
 ```
 
-### 4. Run the frontend
+The API is then available at `http://localhost:5000/api` (check: `GET /api/health`).
+
+### 3. Run the frontend
 
 ```bash
 cd frontend
 npm install
-npm start
+npm run dev
 ```
 
-The application is then available at `http://localhost:3000` (TODO: confirm the port).
+The application is then available at `http://localhost:5173` (Vite default port).
 
 ### Demo accounts
 
-> TODO: list the demo users and roles created by the seed data.
+Created by the seed script (`docs/demo/seed.js`), for the local / demo database only:
+
+| Name | E-mail | Role | Password |
+|---|---|---|---|
+| Ayşe Yılmaz | manager@demo.local | Manager | `Demo1234!` |
+| Mehmet Demir | staff@demo.local | Staff | `Demo1234!` |
+| Zeynep Kaya | staff2@demo.local | Staff | `Demo1234!` |
 
 ## Running the Tests
 

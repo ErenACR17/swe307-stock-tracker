@@ -36,29 +36,30 @@ async function main() {
   const manager = await prisma.user.create({ data: { name: "Ayşe Yılmaz", email: "manager@demo.local", passwordHash: hash, role: "MANAGER" } });
   const staff1 = await prisma.user.create({ data: { name: "Mehmet Demir", email: "staff@demo.local", passwordHash: hash, role: "STAFF" } });
   const staff2 = await prisma.user.create({ data: { name: "Zeynep Kaya", email: "staff2@demo.local", passwordHash: hash, role: "STAFF" } });
+  // sales on even days ago are recorded by Mehmet, on odd days ago by Zeynep (matches the wireframes)
   const staffUsers = [staff1, staff2];
 
   // ---- suppliers ----
-  const sDairy = await prisma.supplier.create({ data: { name: "Ege Süt Ürünleri", contactName: "Hasan Çelik", phone: "0232 000 00 01", email: "siparis@egesut.example", leadTimeDays: 1 } });
-  const sFood = await prisma.supplier.create({ data: { name: "Anadolu Gıda Toptan", contactName: "Elif Aydın", phone: "0212 000 00 02", email: "siparis@anadolugida.example", leadTimeDays: 2 } });
-  const sClean = await prisma.supplier.create({ data: { name: "Marmara Temizlik", contactName: "Burak Şahin", phone: "0216 000 00 03", email: "siparis@marmaratemizlik.example", leadTimeDays: 5 } });
+  const sDairy = await prisma.supplier.create({ data: { name: "Aegean Dairy", contactName: "Hasan Çelik", phone: "0232 000 00 01", email: "siparis@egesut.example", leadTimeDays: 1 } });
+  const sFood = await prisma.supplier.create({ data: { name: "Anatolia Food Wholesale", contactName: "Elif Aydın", phone: "0212 000 00 02", email: "siparis@anadolugida.example", leadTimeDays: 2 } });
+  const sClean = await prisma.supplier.create({ data: { name: "Marmara Cleaning Supplies", contactName: "Burak Şahin", phone: "0216 000 00 03", email: "siparis@marmaratemizlik.example", leadTimeDays: 5 } });
 
   // ---- products ----
   // finalStock = quantity on hand when the demo starts; dailyUse = average OUT per day.
-  // Barcodes use the GS1 prefix 20, which is reserved for in-store (internal) codes.
+  // Barcodes use the GS1 prefix 20, which is reserved for in-store (internal) codes; the last digit is the EAN-13 check digit.
   const products = [
-    { sku: "SUT-001", barcode: "2000000000011", name: "Süt 1 L",                  category: "Süt Ürünleri", unit: "pcs",  unitPrice: 32.5,  min: 12, max: 48, strategy: "DAILY_CONSUMPTION",     supplier: sDairy, dailyUse: 6, finalStock: 18 },
-    { sku: "SUT-002", barcode: "2000000000028", name: "Yoğurt 1 kg",              category: "Süt Ürünleri", unit: "pcs",  unitPrice: 55,    min: 6,  max: 24, strategy: "FIXED_MIN_MAX",         supplier: sDairy, dailyUse: 2, finalStock: 8 },
-    { sku: "SUT-003", barcode: "2000000000035", name: "Beyaz Peynir 500 g",       category: "Süt Ürünleri", unit: "pcs",  unitPrice: 120,   min: 5,  max: 20, strategy: "FIXED_MIN_MAX",         supplier: sDairy, dailyUse: 1, finalStock: 4 },
-    { sku: "GDA-001", barcode: "2000000000042", name: "Pirinç 1 kg",              category: "Kuru Gıda",    unit: "pcs",  unitPrice: 65,    min: 10, max: 40, strategy: "LEAD_TIME_CONSUMPTION", supplier: sFood,  dailyUse: 2, finalStock: 25 },
-    { sku: "GDA-002", barcode: "2000000000059", name: "Makarna 500 g",            category: "Kuru Gıda",    unit: "pcs",  unitPrice: 22,    min: 15, max: 60, strategy: "DAILY_CONSUMPTION",     supplier: sFood,  dailyUse: 4, finalStock: 30 },
-    { sku: "GDA-003", barcode: "2000000000066", name: "Ayçiçek Yağı 1 L",         category: "Kuru Gıda",    unit: "pcs",  unitPrice: 95,    min: 8,  max: 36, strategy: "FIXED_MIN_MAX",         supplier: sFood,  dailyUse: 2, finalStock: 6 },
-    { sku: "GDA-004", barcode: "2000000000073", name: "Toz Şeker 1 kg",           category: "Kuru Gıda",    unit: "pcs",  unitPrice: 45,    min: 10, max: 40, strategy: "LEAD_TIME_CONSUMPTION", supplier: sFood,  dailyUse: 2, finalStock: 22 },
-    { sku: "GDA-005", barcode: "2000000000080", name: "Siyah Çay 1 kg",           category: "Kuru Gıda",    unit: "pcs",  unitPrice: 210,   min: 5,  max: 30, strategy: "FIXED_MIN_MAX",         supplier: sFood,  dailyUse: 1, finalStock: 12 },
-    { sku: "TMZ-001", barcode: "2000000000097", name: "Bulaşık Deterjanı 750 ml", category: "Temizlik",     unit: "pcs",  unitPrice: 60,    min: 6,  max: 30, strategy: "LEAD_TIME_CONSUMPTION", supplier: sClean, dailyUse: 1, finalStock: 14 },
-    { sku: "TMZ-002", barcode: "2000000000103", name: "Tuvalet Kağıdı 16'lı",     category: "Temizlik",     unit: "pack", unitPrice: 180,   min: 5,  max: 24, strategy: "FIXED_MIN_MAX",         supplier: sClean, dailyUse: 1, finalStock: 9 },
-    { sku: "TMZ-003", barcode: "2000000000110", name: "Çöp Poşeti (rulo)",        category: "Temizlik",     unit: "pack", unitPrice: 40,    min: 8,  max: 36, strategy: "LEAD_TIME_CONSUMPTION", supplier: sClean, dailyUse: 1, finalStock: 20 },
-    { sku: "TMZ-004", barcode: "2000000000127", name: "Sıvı Sabun 1 L",           category: "Temizlik",     unit: "pcs",  unitPrice: 75,    min: 4,  max: 24, strategy: "FIXED_MIN_MAX",         supplier: sClean, dailyUse: 1, finalStock: 10 },
+    { sku: "SUT-001", barcode: "2000000000015", name: "Milk 1 L",                  category: "Dairy", unit: "pcs",  unitPrice: 32.5,  min: 12, max: 48, strategy: "DAILY_CONSUMPTION",     supplier: sDairy, dailyUse: 6, finalStock: 18 },
+    { sku: "SUT-002", barcode: "2000000000022", name: "Yogurt 1 kg",              category: "Dairy", unit: "pcs",  unitPrice: 55,    min: 6,  max: 24, strategy: "FIXED_MIN_MAX",         supplier: sDairy, dailyUse: 2, finalStock: 8 },
+    { sku: "SUT-003", barcode: "2000000000039", name: "White Cheese 500 g",       category: "Dairy", unit: "pcs",  unitPrice: 120,   min: 5,  max: 20, strategy: "FIXED_MIN_MAX",         supplier: sDairy, dailyUse: 1, finalStock: 4 },
+    { sku: "GDA-001", barcode: "2000000000046", name: "Rice 1 kg",              category: "Dry Food",    unit: "pcs",  unitPrice: 65,    min: 10, max: 40, strategy: "LEAD_TIME_CONSUMPTION", supplier: sFood,  dailyUse: 2, finalStock: 25 },
+    { sku: "GDA-002", barcode: "2000000000053", name: "Pasta 500 g",            category: "Dry Food",    unit: "pcs",  unitPrice: 22,    min: 15, max: 60, strategy: "DAILY_CONSUMPTION",     supplier: sFood,  dailyUse: 4, finalStock: 30 },
+    { sku: "GDA-003", barcode: "2000000000060", name: "Sunflower Oil 1 L",         category: "Dry Food",    unit: "pcs",  unitPrice: 95,    min: 8,  max: 36, strategy: "FIXED_MIN_MAX",         supplier: sFood,  dailyUse: 2, finalStock: 6 },
+    { sku: "GDA-004", barcode: "2000000000077", name: "Granulated Sugar 1 kg",           category: "Dry Food",    unit: "pcs",  unitPrice: 45,    min: 10, max: 40, strategy: "LEAD_TIME_CONSUMPTION", supplier: sFood,  dailyUse: 2, finalStock: 22 },
+    { sku: "GDA-005", barcode: "2000000000084", name: "Black Tea 1 kg",           category: "Dry Food",    unit: "pcs",  unitPrice: 210,   min: 5,  max: 30, strategy: "FIXED_MIN_MAX",         supplier: sFood,  dailyUse: 1, finalStock: 12 },
+    { sku: "TMZ-001", barcode: "2000000000091", name: "Dish Soap 750 ml", category: "Cleaning",     unit: "pcs",  unitPrice: 60,    min: 6,  max: 30, strategy: "LEAD_TIME_CONSUMPTION", supplier: sClean, dailyUse: 1, finalStock: 14 },
+    { sku: "TMZ-002", barcode: "2000000000107", name: "Toilet Paper 16-pack",     category: "Cleaning",     unit: "pack", unitPrice: 180,   min: 5,  max: 24, strategy: "FIXED_MIN_MAX",         supplier: sClean, dailyUse: 1, finalStock: 9 },
+    { sku: "TMZ-003", barcode: "2000000000114", name: "Trash Bags (roll)",        category: "Cleaning",     unit: "pack", unitPrice: 40,    min: 8,  max: 36, strategy: "LEAD_TIME_CONSUMPTION", supplier: sClean, dailyUse: 1, finalStock: 20 },
+    { sku: "TMZ-004", barcode: "2000000000121", name: "Liquid Hand Soap 1 L",           category: "Cleaning",     unit: "pcs",  unitPrice: 75,    min: 4,  max: 24, strategy: "FIXED_MIN_MAX",         supplier: sClean, dailyUse: 1, finalStock: 10 },
   ];
 
   // ---- past events that are not daily usage ----
@@ -71,8 +72,8 @@ async function main() {
   const deliveredQty = (sku) => deliveredOrders.flatMap((o) => o.items).filter((i) => i.sku === sku).reduce((s, i) => s + i.qty, 0);
   // write-offs
   const writeOffs = [
-    { sku: "SUT-002", qty: 2, daysAgo: 4, note: "Son kullanma tarihi geçti" },
-    { sku: "SUT-001", qty: 1, daysAgo: 2, note: "Hasarlı ambalaj" },
+    { sku: "SUT-002", qty: 2, daysAgo: 4, note: "Expired" },
+    { sku: "SUT-001", qty: 1, daysAgo: 2, note: "Damaged packaging" },
   ];
 
   for (const p of products) {
@@ -97,9 +98,9 @@ async function main() {
     });
     p.id = product.id;
 
-    const movements = [{ productId: product.id, userId: manager.id, type: "IN", quantity: opening, note: "Açılış stoğu", createdAt: at(HISTORY_DAYS, 9) }];
-    outs.forEach((o, i) => {
-      if (o.qty > 0) movements.push({ productId: product.id, userId: staffUsers[i % 2].id, type: "OUT", quantity: o.qty, note: "Günlük satış", createdAt: at(o.daysAgo, 18) });
+    const movements = [{ productId: product.id, userId: manager.id, type: "IN", quantity: opening, note: "Opening stock", createdAt: at(HISTORY_DAYS, 9) }];
+    outs.forEach((o) => {
+      if (o.qty > 0) movements.push({ productId: product.id, userId: staffUsers[o.daysAgo % 2].id, type: "OUT", quantity: o.qty, note: "Daily sales", createdAt: at(o.daysAgo, 18) });
     });
     writeOffs.filter((w) => w.sku === p.sku).forEach((w) =>
       movements.push({ productId: product.id, userId: staff1.id, type: "WRITE_OFF", quantity: w.qty, note: w.note, createdAt: at(w.daysAgo, 11) }));
@@ -120,11 +121,11 @@ async function main() {
       },
     });
     await prisma.stockMovement.createMany({
-      data: items.map((i) => ({ productId: i.productId, userId: manager.id, type: "IN", quantity: i.quantity, note: `Sipariş #${po.id} teslim alındı`, createdAt: at(o.deliveredDaysAgo, 9) })),
+      data: items.map((i) => ({ productId: i.productId, userId: manager.id, type: "IN", quantity: i.quantity, note: `Order #${po.id} received`, createdAt: at(o.deliveredDaysAgo, 9) })),
     });
   }
 
-  // PO 2: SENT, waiting for delivery (Marmara Temizlik, lead time 5 days)
+  // PO 4: SENT, waiting for delivery (Marmara Cleaning Supplies, lead time 5 days)
   const po2Items = [
     { productId: bySku["TMZ-002"].id, quantity: 10, unitCost: 140 },
     { productId: bySku["TMZ-003"].id, quantity: 12, unitCost: 30 },
@@ -137,7 +138,7 @@ async function main() {
     },
   });
 
-  // PO 3: CANCELLED (shows the cancelled state in the order list)
+  // PO 5: CANCELLED (shows the cancelled state in the order list)
   const po3Items = [{ productId: bySku["GDA-005"].id, quantity: 10, unitCost: 170 }];
   await prisma.purchaseOrder.create({
     data: {

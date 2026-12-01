@@ -40,14 +40,14 @@ flowchart TB
 
 ## Design patterns (report 5.7)
 
-1. **Observer** – `StockService` publishes a *stock changed* event after every movement. `LowStockAlert` subscribes and raises an alert when a product falls below its minimum level. *Why:* stock code does not need to know who reacts to a change; new reactions (e-mail, dashboard badge) can be added without touching it.
-2. **Strategy** – `ReorderSuggestion` computes the reorder quantity with an interchangeable rule: fixed min/max, average daily consumption, or consumption × supplier lead time. The rule is configurable per product. *Why:* cafes reorder differently (milk daily, coffee beans monthly); rules can be added or tested in isolation.
+1. **Observer** – `StockService` publishes a *stock changed* event after every movement. `LowStockAlert` subscribes and raises an alert when a product reaches or falls below its minimum level, and resolves the open alert once stock rises above it again. *Why:* stock code does not need to know who reacts to a change; new reactions (e-mail, dashboard badge) can be added without touching it.
+2. **Strategy** – `ReorderSuggestion` computes the reorder quantity with an interchangeable rule: fixed min/max, average daily consumption, or consumption × supplier lead time. The rule is configurable per product. *Why:* products are reordered differently (milk daily, cleaning supplies monthly); rules can be added or tested in isolation.
 
 ## Purchase order states (input for the state machine diagram)
 
-`Draft → Sent → Confirmed → Delivered`, with `Cancelled` reachable from Draft, Sent and Confirmed. Receiving a delivered order creates *stock in* movements.
+`Draft → Sent → Confirmed → Delivered`, plus `Sent → Delivered` when the supplier delivers without a separate confirmation. `Cancelled` is reachable from Draft, Sent and Confirmed; Delivered and Cancelled are final. Receiving a delivered order creates *stock in* movements.
 
 ## Open points
 
-- [ ] Backend to confirm the entity list against the database schema.
+- [x] Backend to confirm the entity list against the database schema (see `docs/database-schema.md`).
 - [ ] Decide Render vs Railway for the live demo.
