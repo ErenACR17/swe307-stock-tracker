@@ -51,7 +51,7 @@
     {
       "id": 1,
       "sku": "SUT-001",
-      "barcode": "2000000000011",
+      "barcode": "2000000000015",
       "name": "Milk 1 L",
       "category": "Dairy",
       "unit": "pcs",
@@ -63,12 +63,13 @@
       "supplierId": 1,
       "supplierName": "Aegean Dairy",
       "isLowStock": false,
+      "isActive": true,
       "updatedAt": "2026-12-01T08:00:00Z"
     },
     {
       "id": 2,
       "sku": "SUT-002",
-      "barcode": "2000000000028",
+      "barcode": "2000000000022",
       "name": "Yogurt 1 kg",
       "category": "Dairy",
       "unit": "pcs",
@@ -80,12 +81,13 @@
       "supplierId": 1,
       "supplierName": "Aegean Dairy",
       "isLowStock": false,
+      "isActive": true,
       "updatedAt": "2026-12-01T08:00:00Z"
     },
     {
       "id": 3,
       "sku": "SUT-003",
-      "barcode": "2000000000035",
+      "barcode": "2000000000039",
       "name": "White Cheese 500 g",
       "category": "Dairy",
       "unit": "pcs",
@@ -97,12 +99,13 @@
       "supplierId": 1,
       "supplierName": "Aegean Dairy",
       "isLowStock": true,
+      "isActive": true,
       "updatedAt": "2026-12-01T08:00:00Z"
     },
     {
       "id": 4,
       "sku": "GDA-001",
-      "barcode": "2000000000042",
+      "barcode": "2000000000046",
       "name": "Rice 1 kg",
       "category": "Dry Food",
       "unit": "pcs",
@@ -114,12 +117,13 @@
       "supplierId": 2,
       "supplierName": "Anatolia Food Wholesale",
       "isLowStock": false,
+      "isActive": true,
       "updatedAt": "2026-12-01T08:00:00Z"
     },
     {
       "id": 5,
       "sku": "GDA-002",
-      "barcode": "2000000000059",
+      "barcode": "2000000000053",
       "name": "Pasta 500 g",
       "category": "Dry Food",
       "unit": "pcs",
@@ -131,12 +135,13 @@
       "supplierId": 2,
       "supplierName": "Anatolia Food Wholesale",
       "isLowStock": false,
+      "isActive": true,
       "updatedAt": "2026-12-01T08:00:00Z"
     },
     {
       "id": 6,
       "sku": "GDA-003",
-      "barcode": "2000000000066",
+      "barcode": "2000000000060",
       "name": "Sunflower Oil 1 L",
       "category": "Dry Food",
       "unit": "pcs",
@@ -148,12 +153,13 @@
       "supplierId": 2,
       "supplierName": "Anatolia Food Wholesale",
       "isLowStock": true,
+      "isActive": true,
       "updatedAt": "2026-12-01T08:00:00Z"
     },
     {
       "id": 7,
       "sku": "GDA-004",
-      "barcode": "2000000000073",
+      "barcode": "2000000000077",
       "name": "Granulated Sugar 1 kg",
       "category": "Dry Food",
       "unit": "pcs",
@@ -165,12 +171,13 @@
       "supplierId": 2,
       "supplierName": "Anatolia Food Wholesale",
       "isLowStock": false,
+      "isActive": true,
       "updatedAt": "2026-12-01T08:00:00Z"
     },
     {
       "id": 8,
       "sku": "GDA-005",
-      "barcode": "2000000000080",
+      "barcode": "2000000000084",
       "name": "Black Tea 1 kg",
       "category": "Dry Food",
       "unit": "pcs",
@@ -182,12 +189,13 @@
       "supplierId": 2,
       "supplierName": "Anatolia Food Wholesale",
       "isLowStock": false,
+      "isActive": true,
       "updatedAt": "2026-12-01T08:00:00Z"
     },
     {
       "id": 9,
       "sku": "TMZ-001",
-      "barcode": "2000000000097",
+      "barcode": "2000000000091",
       "name": "Dish Soap 750 ml",
       "category": "Cleaning",
       "unit": "pcs",
@@ -199,12 +207,13 @@
       "supplierId": 3,
       "supplierName": "Marmara Cleaning Supplies",
       "isLowStock": false,
+      "isActive": true,
       "updatedAt": "2026-12-01T08:00:00Z"
     },
     {
       "id": 10,
       "sku": "TMZ-002",
-      "barcode": "2000000000103",
+      "barcode": "2000000000107",
       "name": "Toilet Paper 16-pack",
       "category": "Cleaning",
       "unit": "pack",
@@ -216,12 +225,13 @@
       "supplierId": 3,
       "supplierName": "Marmara Cleaning Supplies",
       "isLowStock": false,
+      "isActive": true,
       "updatedAt": "2026-12-01T08:00:00Z"
     },
     {
       "id": 11,
       "sku": "TMZ-003",
-      "barcode": "2000000000110",
+      "barcode": "2000000000114",
       "name": "Trash Bags (roll)",
       "category": "Cleaning",
       "unit": "pack",
@@ -233,12 +243,13 @@
       "supplierId": 3,
       "supplierName": "Marmara Cleaning Supplies",
       "isLowStock": false,
+      "isActive": true,
       "updatedAt": "2026-12-01T08:00:00Z"
     },
     {
       "id": 12,
       "sku": "TMZ-004",
-      "barcode": "2000000000127",
+      "barcode": "2000000000121",
       "name": "Liquid Hand Soap 1 L",
       "category": "Cleaning",
       "unit": "pcs",
@@ -250,6 +261,7 @@
       "supplierId": 3,
       "supplierName": "Marmara Cleaning Supplies",
       "isLowStock": false,
+      "isActive": true,
       "updatedAt": "2026-12-01T08:00:00Z"
     }
   ],
@@ -317,8 +329,8 @@
       "id": 97,
       "productId": 3,
       "productName": "White Cheese 500 g",
-      "userId": 2,
-      "userName": "Mehmet Demir",
+      "userId": 3,
+      "userName": "Zeynep Kaya",
       "type": "OUT",
       "quantity": 1,
       "note": "Daily sales",
@@ -345,8 +357,8 @@
       "createdByName": "Ayşe Yılmaz",
       "status": "SENT",
       "totalAmount": 1760,
-      "createdAt": "2026-11-29T00:00:00Z",
-      "updatedAt": "2026-11-29T12:00:00Z",
+      "createdAt": "2026-11-29T07:00:00Z",
+      "updatedAt": "2026-11-29T09:00:00Z",
       "items": [
         {
           "id": 7,
@@ -372,8 +384,8 @@
       "createdByName": "Ayşe Yılmaz",
       "status": "CANCELLED",
       "totalAmount": 1700,
-      "createdAt": "2026-11-20T00:00:00Z",
-      "updatedAt": "2026-11-21T00:00:00Z",
+      "createdAt": "2026-11-20T07:00:00Z",
+      "updatedAt": "2026-11-21T07:00:00Z",
       "items": [
         {
           "id": 9,
@@ -392,11 +404,11 @@
       "createdByName": "Ayşe Yılmaz",
       "status": "DELIVERED",
       "totalAmount": 936,
-      "createdAt": "2026-11-25T00:00:00Z",
-      "updatedAt": "2026-11-26T09:00:00Z",
+      "createdAt": "2026-11-25T07:00:00Z",
+      "updatedAt": "2026-11-26T06:00:00Z",
       "items": [
         {
-          "id": 5,
+          "id": 6,
           "productId": 1,
           "productName": "Milk 1 L",
           "quantity": 36,
@@ -412,25 +424,25 @@
       "createdByName": "Ayşe Yılmaz",
       "status": "DELIVERED",
       "totalAmount": 2984,
-      "createdAt": "2026-11-23T00:00:00Z",
-      "updatedAt": "2026-11-25T09:00:00Z",
+      "createdAt": "2026-11-23T07:00:00Z",
+      "updatedAt": "2026-11-25T06:00:00Z",
       "items": [
         {
-          "id": 2,
+          "id": 3,
           "productId": 4,
           "productName": "Rice 1 kg",
           "quantity": 30,
           "unitCost": 52
         },
         {
-          "id": 3,
+          "id": 4,
           "productId": 5,
           "productName": "Pasta 500 g",
           "quantity": 40,
           "unitCost": 17.6
         },
         {
-          "id": 4,
+          "id": 5,
           "productId": 7,
           "productName": "Granulated Sugar 1 kg",
           "quantity": 20,
@@ -446,8 +458,8 @@
       "createdByName": "Ayşe Yılmaz",
       "status": "DELIVERED",
       "totalAmount": 1552,
-      "createdAt": "2026-11-20T00:00:00Z",
-      "updatedAt": "2026-11-21T09:00:00Z",
+      "createdAt": "2026-11-20T07:00:00Z",
+      "updatedAt": "2026-11-21T06:00:00Z",
       "items": [
         {
           "id": 1,
@@ -457,7 +469,7 @@
           "unitCost": 26
         },
         {
-          "id": 6,
+          "id": 2,
           "productId": 2,
           "productName": "Yogurt 1 kg",
           "quantity": 14,

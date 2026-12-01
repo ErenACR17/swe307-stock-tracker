@@ -12,7 +12,7 @@ One REST API with internal layers (routes → controllers → services → repos
 | Fastest to build and deploy; one codebase, one deployment | Scales as a single unit; heavy load on one module affects all |
 | Whole team already knows JavaScript and React | Discipline needed to keep layers separate as code grows |
 | ACID transactions keep stock levels consistent | Single point of failure unless replicated |
-| Free hosting tiers are enough for a cafe | |
+| Free hosting tiers are enough for a single small business | |
 
 ### B. Microservices – Inventory, Ordering and Notification services
 Separate services behind an API gateway, each with its own database, communicating through a message broker (e.g., RabbitMQ), deployed with Docker / Kubernetes.
@@ -39,7 +39,7 @@ Stock data kept in spreadsheets; a low-code tool generates forms and simple scre
 
 | Advantages | Disadvantages |
 |------------|---------------|
-| Almost no coding; cafe owners already know spreadsheets | No real transactions; concurrent edits can corrupt stock counts |
+| Almost no coding; small-business owners already know spreadsheets | No real transactions; concurrent edits can corrupt stock counts |
 | Fast prototype | Per-user licence cost grows with staff |
 | | Limited custom logic (reorder rules, order workflow) |
 | | Weak access control and audit trail; poor fit for KVKK |
@@ -51,11 +51,11 @@ Stock data kept in spreadsheets; a low-code tool generates forms and simple scre
 |---|-----------|--------|----------------|
 | C1 | Development time / fit to the one-week schedule | 25 % | Hard deadline on 6 Dec 2026 |
 | C2 | Team skill fit | 15 % | No time to learn a new platform |
-| C3 | Cost (development + operating) | 15 % | Small cafes have small budgets |
+| C3 | Cost (development + operating) | 15 % | Small businesses have small budgets |
 | C4 | Maintainability and extensibility | 15 % | New rules and reports will be added later |
 | C5 | Data consistency | 10 % | Stock counts must never be wrong |
 | C6 | Security and KVKK control | 10 % | Staff and supplier personal data |
-| C7 | Scalability | 10 % | A single cafe has low load; matters for growth to chains |
+| C7 | Scalability | 10 % | A single small business has low load; matters for growth to chains |
 | | **Total** | **100 %** | |
 
 Scores: 1 = very poor, 5 = very good.
@@ -91,4 +91,4 @@ A still ranks first, so the decision does not depend on the exact weights.
 ## 5. Decision
 
 **Alternative A – layered monolith (React + Node/Express + PostgreSQL)** is chosen with 4.55 / 5.
-It is the only option that is both deliverable within one week by this team and keeps stock data consistent with real transactions. Its main weakness, scalability, is not critical for a single cafe; because the services are already separated internally (ProductService, StockService, PurchaseOrderService), the system can later be split into microservices (Alternative B) if it grows into a multi-branch chain.
+It is the only option that is both deliverable within one week by this team and keeps stock data consistent with real transactions. Its main weakness, scalability, is not critical for a single small business; because the services are already separated internally (ProductService, StockService, PurchaseOrderService), the system can later be split into microservices (Alternative B) if it grows into a multi-branch chain.
