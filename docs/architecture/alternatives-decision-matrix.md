@@ -84,7 +84,7 @@ If scalability were more important than the schedule (C1 = 15 %, C7 = 20 %):
 
 | | A | B | C | D |
 |---|---|---|---|---|
-| Total | 4.35 | 2.70 | 3.60 | 2.40 |
+| Total | 4.35 | 2.70 | 3.60 | 2.30 |
 
 A still ranks first, so the decision does not depend on the exact weights.
 

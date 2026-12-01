@@ -20,10 +20,12 @@ A web application that helps small businesses manage products, suppliers and sto
 
 | Layer | Technology |
 |---|---|
-| Frontend | React |
+| Frontend | React 18 + Vite, html5-qrcode (QR/barcode scanning) |
 | Backend | Node.js + Express (REST API) |
+| ORM | Prisma |
 | Database | PostgreSQL |
-| Testing | Jest (unit tests) |
+| Authentication | JWT + bcrypt, roles: Manager / Staff |
+| Deployment | Docker Compose (local), Render or Railway (live demo) |
 | Version control | Git + GitHub (feature branches, Pull Requests) |
 
 ## Repository Structure
