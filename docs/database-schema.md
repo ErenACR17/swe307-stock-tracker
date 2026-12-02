@@ -27,6 +27,7 @@ erDiagram
         string email UK
         string password_hash
         enum role "MANAGER | STAFF"
+        boolean is_active
         timestamp created_at
     }
 
@@ -114,6 +115,7 @@ Stores the business's staff and managers who log in to the system. Only minimal 
 | `email` | `VARCHAR(120)` | `UNIQUE, NOT NULL` | Login email |
 | `password_hash` | `VARCHAR(255)` | `NOT NULL` | Bcrypt-hashed password |
 | `role` | `Role (ENUM)` | `NOT NULL DEFAULT 'STAFF'` | `MANAGER` or `STAFF` |
+| `is_active` | `BOOLEAN` | `NOT NULL DEFAULT TRUE` | `false` once the account is deactivated (KVKK access revocation). Users are never hard-deleted so movement and order audit logs stay intact |
 | `created_at` | `TIMESTAMP` | `DEFAULT NOW()` | Account creation timestamp |
 
 ### 2.2 `suppliers`
@@ -271,6 +273,7 @@ model User {
   email          String          @unique @db.VarChar(120)
   passwordHash   String          @map("password_hash") @db.VarChar(255)
   role           Role            @default(STAFF)
+  isActive       Boolean         @default(true) @map("is_active")
   createdAt      DateTime        @default(now()) @map("created_at")
 
   stockMovements StockMovement[]

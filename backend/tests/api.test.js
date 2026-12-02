@@ -1,3 +1,4 @@
+const bcrypt = require('bcryptjs');
 const request = require('supertest');
 const app = require('../src/app');
 const prisma = require('../src/prisma');
@@ -28,6 +29,7 @@ afterAll(async () => {
     await prisma.stockMovement.deleteMany({ where: { productId: { in: ids } } });
     await prisma.product.deleteMany({ where: { id: { in: ids } } });
   }
+  await prisma.user.deleteMany({ where: { email: { startsWith: 'tst-' } } });
   await prisma.$disconnect();
 });
 
@@ -92,5 +94,29 @@ describe('SWE307 Stock Tracker API', () => {
 
     const openAfter = await request(app).get('/api/alerts?resolved=false').set('Authorization', `Bearer ${managerToken}`);
     expect(openAfter.body.some((a) => a.productId === productId)).toBe(false);
+  });
+
+  test('User deactivation (KVKK): blocks login (401) and revokes existing JWT token', async () => {
+    const tempEmail = `tst-${RUN_ID}@demo.local`;
+    const hash = await bcrypt.hash('Demo1234!', 10);
+    const tempUser = await prisma.user.create({
+      data: { name: 'Temp Staff', email: tempEmail, passwordHash: hash, role: 'STAFF' },
+    });
+
+    const loginRes = await request(app).post('/api/auth/login').send({ email: tempEmail, password: 'Demo1234!' });
+    expect(loginRes.status).toBe(200);
+    const tempToken = loginRes.body.token;
+
+    // STAFF cannot deactivate users (403)
+    expect((await request(app).patch(`/api/users/${tempUser.id}/deactivate`).set('Authorization', `Bearer ${staffToken}`)).status).toBe(403);
+
+    // MANAGER deactivates temp user (200)
+    const deactRes = await request(app).patch(`/api/users/${tempUser.id}/deactivate`).set('Authorization', `Bearer ${managerToken}`);
+    expect(deactRes.status).toBe(200);
+    expect(deactRes.body.isActive).toBe(false);
+
+    // Existing token is immediately rejected (401) and subsequent login fails (401)
+    expect((await request(app).get('/api/auth/me').set('Authorization', `Bearer ${tempToken}`)).status).toBe(401);
+    expect((await request(app).post('/api/auth/login').send({ email: tempEmail, password: 'Demo1234!' })).status).toBe(401);
   });
 });

@@ -13,6 +13,9 @@ router.post('/login', async (req, res, next) => {
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
       throw new AppError(401, 'UNAUTHORIZED', 'Invalid email or password.');
     }
+    if (!user.isActive) {
+      throw new AppError(401, 'UNAUTHORIZED', 'User account is deactivated.');
+    }
     const payload = { id: user.id, name: user.name, email: user.email, role: user.role };
     const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '24h' });
     res.json({ token, user: payload });
