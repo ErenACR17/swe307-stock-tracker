@@ -19,6 +19,17 @@ Open http://localhost:5173. Demo accounts (password `Demo1234!`): `manager@demo.
 Changes made in the browser (new product, stock movement, order status) are kept for the browser tab and reset when the tab is closed.
 `VITE_USE_MOCK=false` sends the same requests to the real API (`/api`, proxied to http://localhost:5000 by Vite). See `docs/api-endpoints.md`.
 
+### Run with the real backend
+
+1. Start PostgreSQL 16 and set up the backend as described in `backend/README.md` (create the database, copy `.env.example` to `.env` and set `DATABASE_URL`, `npm install`, `npx prisma migrate deploy`, `node prisma/seed.js`, `npm run dev`). `http://localhost:5000/api/health` must answer `{"status":"ok","database":"connected"}`.
+2. In `frontend/.env` set `VITE_USE_MOCK=false` and keep `VITE_API_URL=/api` (the Vite proxy sends `/api` to port 5000, so no CORS setup is needed).
+3. Restart `npm run dev` in `frontend/` (Vite reads `.env` only at start) and log in with the same demo accounts.
+
+On a Mac, port 5000 may already be used by macOS AirPlay Receiver (`curl -i http://localhost:5000/api/health` then answers `403 Forbidden` with `Server: AirTunes`, and the backend stops right after printing its start message). Turn it off in System Settings → General → AirDrop & Handoff → AirPlay Receiver, then restart the backend.
+
+Differences to know: in real mode the data lives in the database, so changes stay after a reload (run `node prisma/seed.js` in `backend/` to reset the demo data); the dashboard shows the latest 10 movements (the mock shows 5); the real backend does not reject a second supplier with the same e-mail address (the contract has no such rule).
+
+
 ## Structure
 
 - `src/screens.js`: the 10 screens (route, roles, menu entry). Routes, menu and role checks are built from this table.
