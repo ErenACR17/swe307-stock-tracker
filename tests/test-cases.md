@@ -1,6 +1,6 @@
 # Test cases and execution log
 
-> **DRAFT** — requirement IDs follow 5.4 (FR1–FR13, NFR). Data, formulas and rules follow the project state of 1 December 2026: demo data of "Yıldız Market" (`docs/demo/demo-data-and-scenario.md`, English names), UC1–UC12 and the user stories in 5.6, and `docs/api-endpoints.md` after the consistency fixes (deactivation instead of deletion, Sent → Delivered allowed, new products start at 0). Fill in **Actual result**, **Status** (Pass / Fail), **Tester** and **Date** after the feature freeze on 4 December 2026, and note the browser and version used. Log every failure with the test case ID, steps, expected and actual result, and assign it to the module owner. Reset the database with `seed.js` before each test block; cases marked "after TC-xx" depend on that case in the same block.
+> **DRAFT** — requirement IDs follow 5.4 (FR1–FR13, NFR). Data, formulas and rules follow the project state of 1 December 2026: demo data of "Yıldız Market" (`docs/demo/demo-data-and-scenario.md`, English names), UC1–UC12 and the user stories in 5.6, and `docs/api-endpoints.md` after the consistency fixes (deactivation instead of deletion, Sent → Delivered allowed, new products start at 0). Fill in **Actual result**, **Status** (Pass / Fail), **Tester** and **Date** after each module is merged (API and unit tests, 3–4 December) or after the feature freeze (user interface and acceptance tests, 5 December), and note the browser and version used. Log every failure with the test case ID, steps, expected and actual result, and assign it to the module owner. Reset the database with `seed.js` before each test block; cases marked "after TC-xx" depend on that case in the same block.
 
 Levels: Unit = automated (Jest), API = manual with an API client, UI = manual from the screens, Inspection = check in the database.
 Demo accounts: manager@demo.local (Manager) and staff@demo.local (Staff), password `Demo1234!`.
@@ -41,7 +41,7 @@ Demo accounts: manager@demo.local (Manager) and staff@demo.local (Staff), passwo
 | TC-32 | FR8 | Unit | DAILY_CONSUMPTION: test data with average daily usage 3 over the last 7 days | Suggested quantity 21 (3 × 7) | | | | |
 | TC-33 | FR8 | Unit | LEAD_TIME_CONSUMPTION: average daily usage 3 and supplier lead time 2 days | Suggested quantity 6 (3 × 2) | | | | |
 | TC-34 | FR8 | Unit | Product above its minimum level; product whose computed quantity would be negative | Not listed in the suggestions; suggestion never negative | | | | |
-| TC-35 | FR8 | Unit | **Only if the team decides that products on an open order get no new suggestion** (see decision table). Product at or below minimum that is in an open order (Draft, Sent or Confirmed) | Marked "already on order"; no second suggestion | | | | |
+| TC-35 | FR8 | Unit | Product at or below minimum that is already in an open order (Draft, Sent or Confirmed) | Still listed with a suggestion; an open order does not remove it (team decision of 2 December) | | | | |
 | TC-36 | FR9 | UI | As Manager, create an order for Aegean Dairy using the suggestions (Milk 1 L, White Cheese 500 g) | Order saved as DRAFT with an order number; total = sum of quantity × unit cost | | | | |
 | TC-37 | FR9 | API | Save an order with no line or with quantity 0 on every line | 400 error; nothing saved | | | | |
 | TC-38 | FR10 | API | Move an order Draft → Sent → Confirmed → Delivered | Each step accepted; time of last change updated | | | | |
@@ -61,6 +61,6 @@ Demo accounts: manager@demo.local (Manager) and staff@demo.local (Staff), passwo
 
 ## Notes for the team
 
-- TC-35 depends on the decision table (`docs/diagrams/decision-table-reorder-rules.md`). UC7 currently suggests a reorder for every product at or below its minimum, whether or not an order is already open.
+- TC-35 checks the team decision of 2 December: a product at or below its minimum gets a suggestion whether or not an order is already open.
 - TC-32 and TC-33 use fixed test data in a unit test, because the demo data gives no fixed number for Milk 1 L (7-day window).
 - TC-25 to TC-30 and TC-44 depend on the order of execution inside one block; reset with `seed.js` between blocks.
