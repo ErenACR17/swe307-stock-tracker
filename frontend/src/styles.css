@@ -29,6 +29,7 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 4px; font-size: 1
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .card { border: 1.5px solid var(--line); border-radius: 10px; padding: 20px; background: #fff; }
 .alert { border: 1.5px solid var(--ink); border-radius: 8px; padding: 10px 14px; background: var(--bg); font-size: 14px; }
+form .alert, .card .alert { margin-top: 12px; }
 .muted { color: var(--muted); }
 .small { font-size: 12px; }
 
@@ -112,3 +113,8 @@ h2.section { margin: 8px 0 0; font-size: 18px; }
   .line { grid-template-columns: 1fr 1fr; }
   .line .product { grid-column: 1 / -1; }
 }
+
+.scanner { border: 1.5px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.scanner-view { width: 100%; max-width: 360px; overflow: hidden; border-radius: 8px; background: #000; }
+.scanner-view video { width: 100%; display: block; }
+.scanner .scanner-msg { margin: 0; }

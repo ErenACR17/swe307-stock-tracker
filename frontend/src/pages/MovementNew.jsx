@@ -3,9 +3,11 @@ import { Link } from "react-router-dom";
 import { api, errorMessage } from "../api/client.js";
 import { useLoad } from "../hooks/useLoad.js";
 import { Alert, Loading, MOVEMENT_LABEL, Notice } from "../components/ui.jsx";
+import BarcodeScanner from "../components/BarcodeScanner.jsx";
 
-// Screen 5: Stock in / out (UC4, UC5). The camera scan (html5-qrcode) is added in Y-K9;
-// until then the barcode can be typed, or the product chosen from the list.
+// Screen 5: Stock in / out (UC4, UC5). A product is found by camera scan (QR / barcode),
+// by typing the barcode, or by choosing it from the list. The camera is optional: if it is denied
+// or missing, the other two ways keep working.
 export default function MovementNew() {
   const { data: products, error: loadError, loading, reload } = useLoad(() => api.get("/products"), []);
   const [productId, setProductId] = useState("");
@@ -16,19 +18,28 @@ export default function MovementNew() {
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [scanning, setScanning] = useState(false);
 
   const product = (products ?? []).find((p) => String(p.id) === String(productId));
 
-  const findByBarcode = async () => {
+  const lookup = async (code) => {
     setError("");
     setResult(null);
-    if (!barcode.trim()) return setError("Type or scan a barcode first.");
+    if (!code) return setError("Type or scan a barcode first.");
     try {
-      const p = await api.get(`/products/barcode/${encodeURIComponent(barcode.trim())}`);
+      const p = await api.get(`/products/barcode/${encodeURIComponent(code)}`);
       setProductId(String(p.id));
     } catch (err) {
       setError(err.status === 404 ? "No active product has this barcode. Choose the product from the list." : errorMessage(err));
     }
+  };
+
+  const findByBarcode = () => lookup(barcode.trim());
+
+  const onScanned = (code) => {
+    setScanning(false);
+    setBarcode(code);
+    lookup(code);
   };
 
   const submit = async (e) => {
@@ -70,9 +81,18 @@ export default function MovementNew() {
               Find product
             </button>
           </div>
-          <p className="hint" style={{ margin: 0 }}>
-            Camera scan (QR / barcode) comes in the next step. For now type the barcode or choose the product below.
-          </p>
+          {scanning ? (
+            <BarcodeScanner onScan={onScanned} onClose={() => setScanning(false)} />
+          ) : (
+            <div>
+              <button type="button" className="btn" onClick={() => { setError(""); setScanning(true); }}>
+                Scan with camera
+              </button>
+              <p className="hint" style={{ margin: "6px 0 0" }}>
+                Scan a QR code or barcode, or type the barcode, or choose the product below.
+              </p>
+            </div>
+          )}
           <label>
             Product
             <select value={productId} onChange={(e) => { setProductId(e.target.value); setResult(null); }}>
