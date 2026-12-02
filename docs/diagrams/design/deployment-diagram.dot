@@ -13,18 +13,18 @@ digraph deployment {
   }
 
   subgraph cluster_cloud {
-    label="<<node>> Cloud host – Render or Railway (free tier)"; style="rounded"; color="#2F5D50";
+    label="<<node>> Render – Frankfurt (EU Central)"; style="rounded"; color="#2F5D50";
 
     subgraph cluster_static {
-      label="<<execution environment>> Static site / CDN"; style="dashed"; color="#2F5D50";
+      label="<<execution environment>> Render Static Site (global CDN)"; style="dashed"; color="#2F5D50";
       Dist [shape=note, label="<<artifact>>\nfrontend/dist\n(vite build)"];
     }
     subgraph cluster_api {
-      label="<<execution environment>> Node.js 20 web service"; style="dashed"; color="#2F5D50";
+      label="<<execution environment>> Render Web Service – Node.js 20"; style="dashed"; color="#2F5D50";
       Api [shape=note, label="<<artifact>>\nbackend (Express app)\n+ Prisma Client\n.env: DATABASE_URL, JWT_SECRET"];
     }
     subgraph cluster_db {
-      label="<<execution environment>> Managed PostgreSQL 15"; style="dashed"; color="#2F5D50";
+      label="<<execution environment>> Render Managed PostgreSQL"; style="dashed"; color="#2F5D50";
       Schema [shape=cylinder, fillcolor="#EEF3F1", label="<<database>>\nstock_tracker\n(prisma migrate + seed.js)"];
     }
   }
