@@ -31,8 +31,19 @@ async function handleStockChanged(productId) {
   return false;
 }
 
-stockEvents.on('stockChanged', ({ productId }) => {
-  handleStockChanged(productId).catch((err) => console.error('Observer error:', err));
+stockEvents.on('stockChanged', ({ productId, resolve, reject }) => {
+  handleStockChanged(productId)
+    .then((triggered) => resolve && resolve(triggered))
+    .catch((err) => {
+      console.error('Observer error:', err);
+      if (reject) reject(err);
+    });
 });
 
-module.exports = { stockEvents, handleStockChanged };
+function emitStockChanged(productId) {
+  return new Promise((resolve, reject) => {
+    stockEvents.emit('stockChanged', { productId, resolve, reject });
+  });
+}
+
+module.exports = { stockEvents, handleStockChanged, emitStockChanged };

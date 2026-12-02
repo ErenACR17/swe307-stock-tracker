@@ -2,6 +2,7 @@ const router = require('express').Router();
 const prisma = require('../prisma');
 const { authenticate, requireRole } = require('../middleware/auth');
 const { calculateSuggestedQuantity } = require('../patterns/reorderStrategy');
+const { parsePositiveInt, validateStrategy } = require('../utils/validate');
 
 router.get('/alerts', authenticate, async (req, res, next) => {
   try {
@@ -22,16 +23,15 @@ router.get('/alerts', authenticate, async (req, res, next) => {
 
 router.patch('/alerts/:id/resolve', authenticate, requireRole('MANAGER'), async (req, res, next) => {
   try {
-    const updated = await prisma.lowStockAlert.update({
-      where: { id: Number(req.params.id) },
-      data: { isResolved: true, resolvedAt: new Date() },
-    });
+    const id = parsePositiveInt(req.params.id, 'id');
+    const updated = await prisma.lowStockAlert.update({ where: { id }, data: { isResolved: true, resolvedAt: new Date() } });
     res.json(updated);
   } catch (err) { next(err); }
 });
 
 router.get('/reorder-suggestions', authenticate, requireRole('MANAGER'), async (req, res, next) => {
   try {
+    validateStrategy(req.query.strategy);
     const products = await prisma.product.findMany({ where: { isActive: true }, include: { supplier: true }, orderBy: { id: 'asc' } });
     const lowProducts = products.filter((p) => p.currentStock <= p.minStockLevel);
     const results = await Promise.all(lowProducts.map(async (p) => {

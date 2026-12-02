@@ -2,7 +2,8 @@ const router = require('express').Router();
 const prisma = require('../prisma');
 const AppError = require('../utils/AppError');
 const { authenticate, requireRole } = require('../middleware/auth');
-const { handleStockChanged } = require('../patterns/lowStockObserver');
+const { emitStockChanged } = require('../patterns/lowStockObserver');
+const { parsePositiveInt, validateStrategy } = require('../utils/validate');
 
 const fmt = (p) => ({
   id: p.id, sku: p.sku, barcode: p.barcode, name: p.name, category: p.category, unit: p.unit,
@@ -35,7 +36,8 @@ router.get('/barcode/:barcode', authenticate, async (req, res, next) => {
 
 router.get('/:id', authenticate, async (req, res, next) => {
   try {
-    const p = await prisma.product.findUnique({ where: { id: Number(req.params.id) }, include: { supplier: true } });
+    const id = parsePositiveInt(req.params.id, 'id');
+    const p = await prisma.product.findUnique({ where: { id }, include: { supplier: true } });
     if (!p) throw new AppError(404, 'NOT_FOUND', 'Product not found.');
     res.json(fmt(p));
   } catch (err) { next(err); }
@@ -45,10 +47,15 @@ router.post('/', authenticate, requireRole('MANAGER'), async (req, res, next) =>
   try {
     const { sku, barcode, name, category, unit = 'pcs', unitPrice, initialStock = 0, minStockLevel = 5, maxStockLevel = 20, reorderStrategy = 'FIXED_MIN_MAX', supplierId } = req.body;
     if (!sku || !name || !category || unitPrice === undefined) throw new AppError(400, 'VALIDATION_ERROR', 'sku, name, category and unitPrice are required.');
-    if (Number(unitPrice) < 0 || Number(minStockLevel) < 0 || Number(maxStockLevel) < Number(minStockLevel) || Number(initialStock) < 0) throw new AppError(400, 'VALIDATION_ERROR', 'Invalid price, stock levels, or initialStock.');
+    validateStrategy(reorderStrategy);
+    const sid = supplierId !== undefined && supplierId !== null && supplierId !== '' ? parsePositiveInt(supplierId, 'supplierId') : null;
+    if (Number.isNaN(Number(unitPrice)) || Number(unitPrice) < 0 || Number(minStockLevel) < 0 || Number(maxStockLevel) < Number(minStockLevel) || Number(initialStock) < 0) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Invalid price, stock levels, or initialStock.');
+    }
+
     const created = await prisma.$transaction(async (tx) => {
       const p = await tx.product.create({
-        data: { sku, barcode: barcode || null, name, category, unit, unitPrice: Number(unitPrice), currentStock: 0, minStockLevel: Number(minStockLevel), maxStockLevel: Number(maxStockLevel), reorderStrategy, supplierId: supplierId ? Number(supplierId) : null },
+        data: { sku, barcode: barcode || null, name, category, unit, unitPrice: Number(unitPrice), currentStock: 0, minStockLevel: Number(minStockLevel), maxStockLevel: Number(maxStockLevel), reorderStrategy, supplierId: sid },
         include: { supplier: true },
       });
       const initQty = Math.floor(Number(initialStock));
@@ -58,28 +65,57 @@ router.post('/', authenticate, requireRole('MANAGER'), async (req, res, next) =>
       }
       return p;
     });
-    await handleStockChanged(created.id);
+
+    await emitStockChanged(created.id);
     res.status(201).json(fmt(created));
   } catch (err) { next(err); }
 });
 
 router.put('/:id', authenticate, requireRole('MANAGER'), async (req, res, next) => {
   try {
+    const id = parsePositiveInt(req.params.id, 'id');
     const { sku, barcode, name, category, unit, unitPrice, minStockLevel, maxStockLevel, reorderStrategy, supplierId } = req.body;
-    if (unitPrice !== undefined && Number(unitPrice) < 0) throw new AppError(400, 'VALIDATION_ERROR', 'unitPrice must be >= 0.');
-    if (minStockLevel !== undefined && maxStockLevel !== undefined && Number(maxStockLevel) < Number(minStockLevel)) throw new AppError(400, 'VALIDATION_ERROR', 'maxStockLevel must be >= minStockLevel.');
+    validateStrategy(reorderStrategy);
+
+    const existing = await prisma.product.findUnique({ where: { id } });
+    if (!existing) throw new AppError(404, 'NOT_FOUND', 'Product not found.');
+
+    const nextMin = minStockLevel !== undefined ? Number(minStockLevel) : existing.minStockLevel;
+    const nextMax = maxStockLevel !== undefined ? Number(maxStockLevel) : existing.maxStockLevel;
+    if (Number.isNaN(nextMin) || Number.isNaN(nextMax) || nextMin < 0 || nextMax < nextMin) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'minStockLevel must be >= 0 and maxStockLevel must be >= minStockLevel.');
+    }
+    if (unitPrice !== undefined && (Number.isNaN(Number(unitPrice)) || Number(unitPrice) < 0)) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'unitPrice must be >= 0.');
+    }
+
+    const sid = supplierId !== undefined
+      ? (supplierId ? parsePositiveInt(supplierId, 'supplierId') : null)
+      : undefined;
+
     const updated = await prisma.product.update({
-      where: { id: Number(req.params.id) },
-      data: { sku, barcode, name, category, unit, reorderStrategy, ...(unitPrice !== undefined && { unitPrice: Number(unitPrice) }), ...(minStockLevel !== undefined && { minStockLevel: Number(minStockLevel) }), ...(maxStockLevel !== undefined && { maxStockLevel: Number(maxStockLevel) }), ...(supplierId !== undefined && { supplierId: supplierId ? Number(supplierId) : null }) },
+      where: { id },
+      data: {
+        sku, barcode, name, category, unit, reorderStrategy,
+        ...(unitPrice !== undefined && { unitPrice: Number(unitPrice) }),
+        ...(minStockLevel !== undefined && { minStockLevel: nextMin }),
+        ...(maxStockLevel !== undefined && { maxStockLevel: nextMax }),
+        ...(sid !== undefined && { supplierId: sid }),
+      },
       include: { supplier: true },
     });
-    await handleStockChanged(updated.id);
+
+    await emitStockChanged(updated.id);
     res.json(fmt(updated));
   } catch (err) { next(err); }
 });
 
 router.delete('/:id', authenticate, requireRole('MANAGER'), async (req, res, next) => {
-  try { await prisma.product.update({ where: { id: Number(req.params.id) }, data: { isActive: false } }); res.status(204).send(); } catch (err) { next(err); }
+  try {
+    const id = parsePositiveInt(req.params.id, 'id');
+    await prisma.product.update({ where: { id }, data: { isActive: false } });
+    res.status(204).send();
+  } catch (err) { next(err); }
 });
 
 module.exports = router;

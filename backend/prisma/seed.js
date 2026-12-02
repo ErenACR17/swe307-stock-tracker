@@ -1,6 +1,5 @@
 /**
  * Demo data seed for the Small Business Inventory and Order Tracking System.
- * Proposed location: backend/prisma/seed.js (Backend Developer to move and wire it up).
  * Requires: @prisma/client, bcryptjs. Matches the Prisma schema in docs/database-schema.md.
  *
  * Run (after `npx prisma migrate dev`):  node prisma/seed.js
