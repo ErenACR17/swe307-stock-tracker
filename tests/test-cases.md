@@ -37,11 +37,11 @@ Demo accounts: manager@demo.local (Manager) and staff@demo.local (Staff), passwo
 | TC-28 | FR7 | API | With the alert from TC-25 open, record a Stock In of 20 for Milk 1 L | Quantity above the minimum; the alert is resolved automatically | | | | |
 | TC-29 | FR7 | API | Deliver an order containing SUT-003 (White Cheese) that brings it above its minimum | The alert for SUT-003 is resolved | | | | |
 | TC-30 | FR7 | UI | As Manager, mark an open alert as resolved | Alert shows as resolved (`PATCH /api/alerts/:id/resolve`) | | | | |
-| TC-31 | FR8 | Unit | FIXED_MIN_MAX: SUT-003 (stock 4, maximum 20) and GDA-003 (Sunflower Oil 1 L, stock 6, maximum 36) | Suggested quantities 16 and 30 (maximum − stock) | | | | |
-| TC-32 | FR8 | Unit | DAILY_CONSUMPTION: test data with average daily usage 3 over the last 7 days | Suggested quantity 21 (3 × 7) | | | | |
-| TC-33 | FR8 | Unit | LEAD_TIME_CONSUMPTION: average daily usage 3 and supplier lead time 2 days | Suggested quantity 6 (3 × 2) | | | | |
-| TC-34 | FR8 | Unit | Product above its minimum level; product whose computed quantity would be negative | Not listed in the suggestions; suggestion never negative | | | | |
-| TC-35 | FR8 | Unit | Product at or below minimum that is already in an open order (Draft, Sent or Confirmed) | Still listed with a suggestion; an open order does not remove it (team decision of 2 December) | | | | |
+| TC-31 | FR8 | Unit | FIXED_MIN_MAX: SUT-003 (stock 4, maximum 20) and GDA-003 (Sunflower Oil 1 L, stock 6, maximum 36) | Suggested quantities 16 and 30 (maximum − stock) | Suggestions 16 (SUT-003) and 30 (GDA-003) returned | Pass | Eray Tundzhay Sezgin (Jest, `backend/tests/unit.test.js`) | 2026-12-02 |
+| TC-32 | FR8 | Unit | DAILY_CONSUMPTION: test data with average daily usage 3 over the last 7 days | Suggested quantity 21 (3 × 7) | 21 (3 × 7) computed for average daily usage 3 over the last 7 days | Pass | Eray Tundzhay Sezgin (Jest, `backend/tests/unit.test.js`) | 2026-12-02 |
+| TC-33 | FR8 | Unit | LEAD_TIME_CONSUMPTION: average daily usage 3 and supplier lead time 2 days | Suggested quantity 6 (3 × 2) | 6 (3 × 2) computed for average daily usage 3 and lead time 2 days | Pass | Eray Tundzhay Sezgin (Jest, `backend/tests/unit.test.js`) | 2026-12-02 |
+| TC-34 | FR8 | Unit | Product above its minimum level; product whose computed quantity would be negative | Not listed in the suggestions; suggestion never negative | Product above its minimum not listed; no negative or zero suggestion produced | Pass | Eray Tundzhay Sezgin (Jest, `backend/tests/unit.test.js`) | 2026-12-02 |
+| TC-35 | FR8 | Unit | Product at or below minimum that is already in an open order (Draft, Sent or Confirmed) | Still listed with a suggestion; an open order does not remove it (team decision of 2 December) | Low-stock products with an open order in Draft, Sent and Confirmed status still appear in the suggestions | Pass | Eray Tundzhay Sezgin (Jest, `backend/tests/unit.test.js`) | 2026-12-02 |
 | TC-36 | FR9 | UI | As Manager, create an order for Aegean Dairy using the suggestions (Milk 1 L, White Cheese 500 g) | Order saved as DRAFT with an order number; total = sum of quantity × unit cost | | | | |
 | TC-37 | FR9 | API | Save an order with no line or with quantity 0 on every line | 400 error; nothing saved | | | | |
 | TC-38 | FR10 | API | Move an order Draft → Sent → Confirmed → Delivered | Each step accepted; time of last change updated | | | | |
@@ -49,7 +49,7 @@ Demo accounts: manager@demo.local (Manager) and staff@demo.local (Staff), passwo
 | TC-40 | FR10 | API | Cancel three orders: one in Draft, one in Sent, one in Confirmed | All three accepted | | | | |
 | TC-41 | FR10 | API | Try Draft → Delivered, Delivered → Cancelled, Cancelled → Sent and Confirmed → Draft | All rejected with 400; status unchanged | | | | |
 | TC-42 | FR11 | API | Mark a two-line order as Delivered, once from Sent and once from Confirmed | One Stock In movement per line; quantities updated; status Delivered | | | | |
-| TC-43 | FR11, NFR-D1 | Unit | Simulate a failure while saving the second line of a delivery | Nothing changes: order status, movements and quantities stay as before | | | | |
+| TC-43 | FR11, NFR-D1 | Unit | Simulate a failure while saving the second line of a delivery | Nothing changes: order status, movements and quantities stay as before | After the simulated error on the second line, the transaction rolled back everything: order stays Sent, no movement saved, quantities unchanged | Pass | Eray Tundzhay Sezgin (Jest, `backend/tests/unit.test.js`) | 2026-12-02 |
 | TC-44 | FR12 | UI | Open the dashboard after TC-16 and TC-42 | Product count and low-stock count (active products only), open orders (Draft + Sent + Confirmed), inventory value (sum of stock × unit price of active products) and the latest 10 movements match the database | | | | |
 | TC-45 | FR13 | UI | Filter the movement history by SUT-001 and by type Write-off | Only matching movements; each shows user, time, quantity and note | | | | |
 | TC-46 | NFR-D2 | API | Try to edit and to delete a stock movement | Both rejected (no such endpoint or 404/405) | | | | |
