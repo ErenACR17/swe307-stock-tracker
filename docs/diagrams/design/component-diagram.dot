@@ -1,0 +1,48 @@
+// UML Component Diagram – Stock Tracker
+// Render: dot -Tpng -Gdpi=150 component-diagram.dot -o component-diagram.png
+digraph components {
+  rankdir=TB;
+  graph [fontname="Helvetica", fontsize=12, labelloc=t, label="UML Component Diagram – Stock Tracker\n ", nodesep=0.45, ranksep=0.8, compound=true];
+  node  [fontname="Helvetica", fontsize=10, shape=component, style=filled, fillcolor="#FFFFFF", color="#2F5D50"];
+  edge  [fontname="Helvetica", fontsize=9, color="#333333"];
+
+  subgraph cluster_fe {
+    label="<<subsystem>> Frontend (React SPA)"; style="rounded"; color="#2F5D50"; fontcolor="#2F5D50";
+    Screens     [label="Screens\n(10 pages)"];
+    Router      [label="Router + RoleGuard"];
+    Auth        [label="AuthContext\n(session, JWT)"];
+    Scanner     [label="QR / Barcode Scanner\n(html5-qrcode)"];
+    ApiClient   [label="ApiClient\n(mock / real switch)"];
+  }
+
+  subgraph cluster_be {
+    label="<<subsystem>> Backend (Node.js + Express REST API)"; style="rounded"; color="#2F5D50"; fontcolor="#2F5D50";
+    AuthMw      [label="Auth Middleware\n(JWT verify, role check)"];
+    Controllers [label="Controllers\n(auth, products, stock-movements,\nsuppliers, purchase-orders,\nalerts, dashboard)"];
+    ProductSvc  [label="ProductService"];
+    StockSvc    [label="StockService\n(Observer subject)"];
+    AlertSvc    [label="AlertService\n(StockObserver)"];
+    Reorder     [label="ReorderSuggestion\n(Strategy)"];
+    OrderSvc    [label="PurchaseOrderService\n(state machine)"];
+    Repo        [label="Repository\n(Prisma Client)"];
+  }
+
+  DB [label="PostgreSQL\nstock_tracker", shape=cylinder, fillcolor="#EEF3F1"];
+
+  // provided / required interfaces (lollipop shown as small circle nodes)
+  RestIF [label="", xlabel="REST API /api/*\n(HTTPS, JSON)", shape=circle, width=0.22, fixedsize=true, fillcolor="#EEF3F1"];
+  SqlIF  [label="", xlabel="SQL (TCP 5432)", shape=circle, width=0.22, fixedsize=true, fillcolor="#EEF3F1"];
+
+  Screens -> Router; Screens -> Scanner [label="uses"]; Screens -> ApiClient [label="uses"];
+  Router -> Auth; Auth -> ApiClient [label="token"];
+  ApiClient -> RestIF [label="requires", style=dashed, arrowhead=open];
+  RestIF -> AuthMw [label="provides", dir=back, style=dashed, arrowtail=none];
+  AuthMw -> Controllers;
+  Controllers -> ProductSvc; Controllers -> StockSvc; Controllers -> OrderSvc; Controllers -> AlertSvc;
+  OrderSvc -> StockSvc [label="IN movements\non delivery"];
+  StockSvc -> AlertSvc [label="stockChanged\nevent"];
+  AlertSvc -> Reorder [label="suggest()"];
+  ProductSvc -> Repo; StockSvc -> Repo; OrderSvc -> Repo; AlertSvc -> Repo;
+  Repo -> SqlIF [style=dashed, arrowhead=open, label="requires"];
+  SqlIF -> DB [style=dashed, dir=back, arrowtail=none, label="provides"];
+}

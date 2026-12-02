@@ -1,0 +1,25 @@
+---
+title: UML State Machine Diagram 1 – Purchase order (FR10, UC8–UC10)
+---
+stateDiagram-v2
+  direction LR
+  [*] --> Draft : create order [at least one line with qty > 0] / total = Σ qty × unitCost
+  Draft --> Sent : markSent()
+  Sent --> Confirmed : markConfirmed()
+  Sent --> Delivered : markDelivered() / IN movement per line, alerts re-checked
+  Confirmed --> Delivered : markDelivered() / IN movement per line, alerts re-checked
+  Draft --> Cancelled : cancel() [confirmed by Manager]
+  Sent --> Cancelled : cancel() [confirmed by Manager]
+  Confirmed --> Cancelled : cancel() [confirmed by Manager]
+  Delivered --> [*]
+  Cancelled --> [*]
+
+  note right of Delivered
+    Final state. The status change and all
+    stock-in movements are saved in one
+    transaction; on error nothing changes.
+  end note
+  note right of Cancelled
+    Final state. Any other transition
+    returns 400 (invalid order state transition).
+  end note

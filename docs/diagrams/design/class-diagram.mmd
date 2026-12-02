@@ -1,0 +1,163 @@
+---
+title: UML Class Diagram – Stock Tracker (domain model and services)
+---
+classDiagram
+  direction TB
+
+  class Role {
+    <<enumeration>>
+    MANAGER
+    STAFF
+  }
+  class MovementType {
+    <<enumeration>>
+    IN
+    OUT
+    WRITE_OFF
+  }
+  class OrderStatus {
+    <<enumeration>>
+    DRAFT
+    SENT
+    CONFIRMED
+    DELIVERED
+    CANCELLED
+  }
+  class ReorderStrategyType {
+    <<enumeration>>
+    FIXED_MIN_MAX
+    DAILY_CONSUMPTION
+    LEAD_TIME_CONSUMPTION
+  }
+
+  class User {
+    <<entity>>
+    +id: Int
+    +name: String
+    +email: String
+    -passwordHash: String
+    +role: Role
+    +createdAt: DateTime
+  }
+  class Supplier {
+    <<entity>>
+    +id: Int
+    +name: String
+    +contactName: String
+    +email: String
+    +phone: String
+    +leadTimeDays: Int
+  }
+  class Product {
+    <<entity>>
+    +id: Int
+    +sku: String
+    +barcode: String
+    +name: String
+    +category: String
+    +unit: String
+    +unitPrice: Decimal
+    +currentStock: Int
+    +minStockLevel: Int
+    +maxStockLevel: Int
+    +reorderStrategy: ReorderStrategyType
+    +isActive: Boolean
+    +isLowStock() Boolean
+  }
+  class StockMovement {
+    <<entity>>
+    +id: Int
+    +type: MovementType
+    +quantity: Int
+    +note: String
+    +createdAt: DateTime
+  }
+  class PurchaseOrder {
+    <<entity>>
+    +id: Int
+    +status: OrderStatus
+    +totalAmount: Decimal
+    +createdAt: DateTime
+    +updatedAt: DateTime
+    +canMoveTo(next: OrderStatus) Boolean
+    +calculateTotal() Decimal
+  }
+  class PurchaseOrderItem {
+    <<entity>>
+    +id: Int
+    +quantity: Int
+    +unitCost: Decimal
+    +amount() Decimal
+  }
+  class LowStockAlert {
+    <<entity>>
+    +id: Int
+    +currentStock: Int
+    +minStockLevel: Int
+    +suggestedQuantity: Int
+    +strategyUsed: ReorderStrategyType
+    +isResolved: Boolean
+    +createdAt: DateTime
+    +resolvedAt: DateTime
+  }
+
+  class StockService {
+    <<service>>
+    -observers: StockObserver[]
+    +recordMovement(userId, productId, type, qty, note) StockMovement
+    +subscribe(o: StockObserver) void
+    -notify(product: Product) void
+  }
+  class StockObserver {
+    <<interface>>
+    +onStockChanged(product: Product) void
+  }
+  class AlertService {
+    <<service>>
+    +onStockChanged(product: Product) void
+    +resolve(alertId: Int) void
+  }
+  class ReorderSuggestion {
+    <<service>>
+    -strategies: Map~ReorderStrategyType, ReorderStrategy~
+    +suggest(product: Product) Int
+  }
+  class ReorderStrategy {
+    <<interface>>
+    +calculate(product: Product, history: StockMovement[]) Int
+  }
+  class FixedMinMaxStrategy {
+    +calculate(product, history) Int
+  }
+  class DailyConsumptionStrategy {
+    +calculate(product, history) Int
+  }
+  class LeadTimeConsumptionStrategy {
+    +calculate(product, history) Int
+  }
+  class PurchaseOrderService {
+    <<service>>
+    +create(managerId, supplierId, items) PurchaseOrder
+    +changeStatus(orderId, next: OrderStatus) PurchaseOrder
+    -receiveDelivery(order: PurchaseOrder) void
+  }
+
+  User "1" --> "0..*" StockMovement : records
+  User "1" --> "0..*" PurchaseOrder : creates
+  Supplier "0..1" <-- "0..*" Product : default supplier
+  Supplier "1" <-- "0..*" PurchaseOrder : ordered from
+  Product "1" <-- "0..*" StockMovement : changes
+  PurchaseOrder "1" *-- "1..*" PurchaseOrderItem : contains
+  PurchaseOrderItem "0..*" --> "1" Product : orders
+  Product "1" <-- "0..*" LowStockAlert : about
+
+  StockService o--> "0..*" StockObserver : notifies
+  StockObserver <|.. AlertService
+  AlertService --> ReorderSuggestion : asks quantity
+  AlertService ..> LowStockAlert : creates / resolves
+  ReorderSuggestion o--> "3" ReorderStrategy : uses
+  ReorderStrategy <|.. FixedMinMaxStrategy
+  ReorderStrategy <|.. DailyConsumptionStrategy
+  ReorderStrategy <|.. LeadTimeConsumptionStrategy
+  StockService ..> StockMovement : saves
+  PurchaseOrderService ..> StockService : IN movement per line on delivery

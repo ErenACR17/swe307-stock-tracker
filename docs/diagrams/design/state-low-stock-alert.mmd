@@ -1,0 +1,18 @@
+---
+title: UML State Machine Diagram 2 – Low-stock alert of a product (FR7, decision table D1–D4)
+---
+stateDiagram-v2
+  direction LR
+  [*] --> Open : stockChanged [currentStock <= minStockLevel and no open alert] / create with suggestedQuantity
+  Open --> Open : stockChanged [currentStock <= minStockLevel] / update currentStock and suggestedQuantity
+  Open --> Resolved : stockChanged [currentStock > minStockLevel] / resolvedAt = now
+  Open --> Resolved : Manager marks resolved / resolvedAt = now
+  Resolved --> [*]
+
+  note right of Open
+    At most one open alert per product (UC4 step 8a).
+  end note
+  note right of Resolved
+    Final for this alert. A later drop to or
+    below the minimum creates a new alert.
+  end note

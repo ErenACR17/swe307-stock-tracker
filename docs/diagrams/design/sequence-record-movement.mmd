@@ -1,0 +1,40 @@
+---
+title: UML Sequence Diagram 1 – Record a stock movement (UC4, FR4–FR8)
+---
+sequenceDiagram
+  autonumber
+  actor Staff
+  participant UI as React SPA<br/>(Stock Movement screen)
+  participant API as Express API<br/>(auth middleware + controller)
+  participant SS as StockService
+  participant DB as Prisma / PostgreSQL
+  participant AS as AlertService<br/>(StockObserver)
+  participant RS as ReorderSuggestion<br/>(Strategy)
+
+  Staff->>UI: select product (list or QR scan), type OUT, qty 6, note
+  UI->>API: POST /api/stock-movements {productId, type, quantity, note} + JWT
+  API->>API: verify JWT, role MANAGER or STAFF
+  API->>SS: recordMovement(userId, productId, OUT, 6, note)
+  SS->>DB: BEGIN, then SELECT product FOR UPDATE
+  DB-->>SS: product (currentStock = 18)
+  alt quantity > currentStock
+    SS->>DB: ROLLBACK
+    SS-->>API: error INSUFFICIENT_STOCK
+    API-->>UI: 400 {error, message}
+    UI-->>Staff: show available quantity
+  else enough stock
+    SS->>DB: INSERT stock_movements, then UPDATE products SET currentStock = 12
+    SS->>DB: COMMIT
+    SS->>AS: onStockChanged(product)  [Observer]
+    alt currentStock <= minStockLevel
+      AS->>RS: suggest(product)
+      RS->>RS: pick strategy by product.reorderStrategy
+      RS-->>AS: suggestedQuantity
+      AS->>DB: create or update the open low_stock_alerts row
+    else currentStock > minStockLevel
+      AS->>DB: resolve the open alert, if any
+    end
+    SS-->>API: movement, updatedStock, lowStockAlertTriggered
+    API-->>UI: 201 Created
+    UI-->>Staff: success message with the new quantity
+  end

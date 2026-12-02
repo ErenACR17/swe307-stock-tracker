@@ -1,0 +1,53 @@
+---
+title: UML Activity Diagram 1 – Record a stock movement (UC4 with UC5)
+---
+flowchart TB
+  start((" ")):::initial
+  subgraph S["Staff / Manager"]
+    a1["Open Record Movement"]
+    d1{"Scan the code?"}
+    a2["Scan QR / barcode"]
+    a3["Select product from list"]
+    a4["Choose type IN / OUT / WRITE_OFF,<br/>enter quantity and note"]
+    a5["Confirm"]
+    a9["Read error and correct input"]
+  end
+  subgraph SYS["System"]
+    d2{"Camera allowed and<br/>code known?"}
+    b1["Show name, unit and current quantity"]
+    d3{"Quantity whole and > 0?"}
+    d4{"OUT / WRITE_OFF and<br/>quantity > current stock?"}
+    b2["Save movement and new quantity<br/>in one transaction"]
+    d5{"Saved?"}
+    b3["Roll back, show error"]
+    f1[" "]:::fork
+    b4["Check minimum level<br/>(decision table D1–D4)"]
+    b5["Show success with new quantity"]
+    j1[" "]:::fork
+    d6{"Quantity <= minimum?"}
+    b6["Create or update open alert<br/>with reorder suggestion"]
+    b7["Resolve open alert, if any"]
+  end
+  stop((" ")):::final
+
+  start --> a1 --> d1
+  d1 -- yes --> a2 --> d2
+  d1 -- no --> a3 --> b1
+  d2 -- yes --> b1
+  d2 -- "no: show Unknown code /<br/>camera help" --> a3
+  b1 --> a4 --> a5 --> d3
+  d3 -- no --> a9 --> a4
+  d3 -- yes --> d4
+  d4 -- "yes: 400 INSUFFICIENT_STOCK,<br/>show available quantity" --> a9
+  d4 -- no --> b2 --> d5
+  d5 -- no --> b3 --> stop
+  d5 -- yes --> f1
+  f1 --> b4 --> d6
+  f1 --> b5 --> j1
+  d6 -- yes --> b6 --> j1
+  d6 -- no --> b7 --> j1
+  j1 --> stop
+
+  classDef initial fill:#222,stroke:#222,color:#222,width:20px,height:20px
+  classDef final fill:#222,stroke:#fff,stroke-width:4px,color:#222,width:20px,height:20px
+  classDef fork fill:#222,stroke:#222,height:6px,width:160px

@@ -1,0 +1,36 @@
+// UML Deployment Diagram – Stock Tracker (live demo)
+// Render: dot -Tpng -Gdpi=150 deployment-diagram.dot -o deployment-diagram.png
+digraph deployment {
+  rankdir=LR;
+  graph [fontname="Helvetica", fontsize=12, labelloc=t, label="UML Deployment Diagram – Stock Tracker (live demo)\n ", nodesep=0.5, ranksep=1.0];
+  node  [fontname="Helvetica", fontsize=10, style=filled, fillcolor="#FFFFFF", color="#2F5D50"];
+  edge  [fontname="Helvetica", fontsize=9, color="#333333"];
+
+  subgraph cluster_client {
+    label="<<device>> Smartphone / PC\n<<execution environment>> Chrome, Safari or Edge"; style="rounded"; color="#2F5D50";
+    SPA    [shape=note, label="<<artifact>>\nReact SPA bundle\n(index.html, JS, CSS)"];
+    Camera [shape=box, label="<<device>>\nCamera\n(QR / barcode scanning)"];
+  }
+
+  subgraph cluster_cloud {
+    label="<<node>> Cloud host – Render or Railway (free tier)"; style="rounded"; color="#2F5D50";
+
+    subgraph cluster_static {
+      label="<<execution environment>> Static site / CDN"; style="dashed"; color="#2F5D50";
+      Dist [shape=note, label="<<artifact>>\nfrontend/dist\n(vite build)"];
+    }
+    subgraph cluster_api {
+      label="<<execution environment>> Node.js 20 web service"; style="dashed"; color="#2F5D50";
+      Api [shape=note, label="<<artifact>>\nbackend (Express app)\n+ Prisma Client\n.env: DATABASE_URL, JWT_SECRET"];
+    }
+    subgraph cluster_db {
+      label="<<execution environment>> Managed PostgreSQL 15"; style="dashed"; color="#2F5D50";
+      Schema [shape=cylinder, fillcolor="#EEF3F1", label="<<database>>\nstock_tracker\n(prisma migrate + seed.js)"];
+    }
+  }
+
+  Dist -> SPA    [label="HTTPS\n(download once)", style=dashed];
+  SPA  -> Api    [label="HTTPS / JSON\nREST /api/*\nAuthorization: Bearer JWT"];
+  Camera -> SPA  [label="getUserMedia", style=dotted, arrowhead=open];
+  Api  -> Schema [label="TCP 5432 (TLS)\nPrisma"];
+}
