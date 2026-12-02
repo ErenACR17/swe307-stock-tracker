@@ -55,4 +55,4 @@ Wireframes: 10 screens on the Design canvas. Navigation between screens works in
 - The API examples use the demo accounts and demo data (`manager@demo.local`, Milk 1 L, Aegean Dairy).
 - The dashboard's *Open orders* count comes from `openOrdersCount` in `GET /api/dashboard/summary` (orders in `DRAFT`, `SENT` or `CONFIRMED`, i.e. not yet delivered or cancelled). The order details in the card (supplier, items) use `GET /api/purchase-orders?status=DRAFT,SENT,CONFIRMED`.
 - An order can be marked *Delivered* from *Sent* or *Confirmed*.
-- `docs/demo/seed.js`, the demo QR labels, the wireframes and the mock data all use the same English names.
+- `backend/prisma/seed.js`, the demo QR labels, the wireframes and the mock data all use the same English names.
