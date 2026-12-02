@@ -1,4 +1,5 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { screens, canOpen } from "../screens.js";
 
@@ -6,7 +7,13 @@ import { screens, canOpen } from "../screens.js";
 export default function Layout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const items = screens.filter((s) => s.menu && canOpen(user, s));
+
+  // On phones the menu is one sideways-scrolling line: keep the current page's item in view.
+  useEffect(() => {
+    document.querySelector(".sidebar .nav-item.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [location.pathname]);
 
   const handleLogout = () => {
     logout();

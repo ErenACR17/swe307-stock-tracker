@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api, errorMessage } from "../api/client.js";
+import { useAuth } from "../auth/AuthContext.jsx";
 import { useLoad } from "../hooks/useLoad.js";
 import { Alert, Loading, MOVEMENT_LABEL, Notice } from "../components/ui.jsx";
 import BarcodeScanner from "../components/BarcodeScanner.jsx";
@@ -8,7 +9,10 @@ import BarcodeScanner from "../components/BarcodeScanner.jsx";
 // Screen 5: Stock in / out (UC4, UC5). A product is found by camera scan (QR / barcode),
 // by typing the barcode, or by choosing it from the list. The camera is optional: if it is denied
 // or missing, the other two ways keep working.
+// "?scan=1" (the Scan QR button on the dashboard) opens the camera right away.
 export default function MovementNew() {
+  const { isManager } = useAuth();
+  const [params] = useSearchParams();
   const { data: products, error: loadError, loading, reload } = useLoad(() => api.get("/products"), []);
   const [productId, setProductId] = useState("");
   const [type, setType] = useState("OUT");
@@ -16,25 +20,43 @@ export default function MovementNew() {
   const [note, setNote] = useState("");
   const [barcode, setBarcode] = useState("");
   const [error, setError] = useState("");
+  const [unknownCode, setUnknownCode] = useState("");
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [scanning, setScanning] = useState(false);
+  const [scanning, setScanning] = useState(params.get("scan") === "1");
 
   const product = (products ?? []).find((p) => String(p.id) === String(productId));
 
   const lookup = async (code) => {
     setError("");
+    setUnknownCode("");
     setResult(null);
     if (!code) return setError("Type or scan a barcode first.");
+    // A new code replaces the current choice, so a failed lookup never leaves the previous product selected.
+    setProductId("");
     try {
       const p = await api.get(`/products/barcode/${encodeURIComponent(code)}`);
       setProductId(String(p.id));
     } catch (err) {
-      setError(err.status === 404 ? "No active product has this barcode. Choose the product from the list." : errorMessage(err));
+      if (err.status === 404) {
+        setUnknownCode(code);
+        setError(`Unknown code ${code}: no active product has this barcode. Choose the product from the list.`);
+      } else {
+        setError(errorMessage(err));
+      }
     }
   };
 
   const findByBarcode = () => lookup(barcode.trim());
+
+  // Barcode scanners type the code and then press Enter. Enter in this field looks the code up;
+  // it must not submit the form, otherwise the movement would be saved for the previously chosen product.
+  const onBarcodeKey = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      findByBarcode();
+    }
+  };
 
   const onScanned = (code) => {
     setScanning(false);
@@ -45,6 +67,7 @@ export default function MovementNew() {
   const submit = async (e) => {
     e.preventDefault();
     setResult(null);
+    setUnknownCode("");
     const qty = Number(quantity);
     if (!product) return setError("Choose a product.");
     if (quantity.trim() === "" || !Number.isInteger(qty) || qty <= 0) return setError("Quantity must be a whole number above 0.");
@@ -57,7 +80,17 @@ export default function MovementNew() {
       setNote("");
       reload();
     } catch (err) {
-      setError(errorMessage(err)); // for example 400 INSUFFICIENT_STOCK
+      if (err.error === "INSUFFICIENT_STOCK") {
+        // The API message names the product by its ID; show the name and the available quantity instead.
+        const available = Number(/only (\d+) units/.exec(err.message)?.[1] ?? product.currentStock);
+        setError(
+          `Not enough stock: only ${available} ${product.unit} of ${product.name} in stock. ` +
+            `${MOVEMENT_LABEL[type]} cannot be more than the stock.`
+        );
+        reload();
+      } else {
+        setError(errorMessage(err));
+      }
     } finally {
       setBusy(false);
     }
@@ -75,7 +108,14 @@ export default function MovementNew() {
           <div className="toolbar">
             <label className="grow">
               Barcode
-              <input value={barcode} onChange={(e) => setBarcode(e.target.value)} placeholder="2000000000015" inputMode="numeric" />
+              <input
+                value={barcode}
+                onChange={(e) => setBarcode(e.target.value)}
+                onKeyDown={onBarcodeKey}
+                placeholder="e.g. 2000000000015"
+                inputMode="numeric"
+                enterKeyHint="search"
+              />
             </label>
             <button type="button" className="btn" onClick={findByBarcode}>
               Find product
@@ -85,7 +125,7 @@ export default function MovementNew() {
             <BarcodeScanner onScan={onScanned} onClose={() => setScanning(false)} />
           ) : (
             <div>
-              <button type="button" className="btn" onClick={() => { setError(""); setScanning(true); }}>
+              <button type="button" className="btn" onClick={() => { setError(""); setUnknownCode(""); setScanning(true); }}>
                 Scan with camera
               </button>
               <p className="hint" style={{ margin: "6px 0 0" }}>
@@ -95,7 +135,7 @@ export default function MovementNew() {
           )}
           <label>
             Product
-            <select value={productId} onChange={(e) => { setProductId(e.target.value); setResult(null); }}>
+            <select value={productId} onChange={(e) => { setProductId(e.target.value); setResult(null); setError(""); setUnknownCode(""); }}>
               <option value="">Choose a product…</option>
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -127,13 +167,25 @@ export default function MovementNew() {
           </fieldset>
           <label>
             Quantity
-            <input value={quantity} onChange={(e) => setQuantity(e.target.value)} inputMode="numeric" placeholder="6" />
+            <input value={quantity} onChange={(e) => setQuantity(e.target.value)} inputMode="numeric" placeholder="e.g. 6" />
           </label>
           <label>
             Note (optional)
-            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Morning sales" />
+            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Morning sales" />
           </label>
-          <Alert>{error}</Alert>
+          <Alert>
+            {error && (
+              <>
+                {error}
+                {unknownCode && isManager && (
+                  <>
+                    {" "}
+                    <Link to={`/products/new?barcode=${encodeURIComponent(unknownCode)}`}>Add a product with this barcode</Link>
+                  </>
+                )}
+              </>
+            )}
+          </Alert>
           {result && (
             <Notice>
               {MOVEMENT_LABEL[result.type]} recorded. {result.name} is now at {result.updatedStock} {result.unit}.

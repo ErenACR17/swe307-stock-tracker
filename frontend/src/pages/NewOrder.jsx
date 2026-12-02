@@ -13,7 +13,9 @@ export default function NewOrder() {
   const [params] = useSearchParams();
   const suppliers = useLoad(() => api.get("/suppliers"), []);
   const products = useLoad(() => api.get("/products"), []);
-  const suggestions = useLoad(() => api.get("/reorder-suggestions"), []);
+  // "&strategy=" keeps the strategy chosen on the Alerts screen, so the quantities match what the Manager saw there.
+  const strategy = params.get("strategy");
+  const suggestions = useLoad(() => api.get(`/reorder-suggestions${strategy ? `?strategy=${strategy}` : ""}`), [strategy]);
   const [supplierId, setSupplierId] = useState(params.get("supplierId") ?? "");
   const [lines, setLines] = useState(null);
   const [error, setError] = useState("");

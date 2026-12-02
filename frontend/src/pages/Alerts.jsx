@@ -12,7 +12,10 @@ export default function Alerts() {
   const [actionError, setActionError] = useState("");
 
   const alerts = useLoad(() => api.get(showResolved ? "/alerts" : "/alerts?resolved=false"), [showResolved]);
-  const suggestions = useLoad(() => (isManager ? api.get("/reorder-suggestions") : Promise.resolve([])), [isManager]);
+  // Strategy override (wireframe 6, UC7): "" = each product's own strategy; otherwise the same rule for every product.
+  const [strategy, setStrategy] = useState("");
+  const query = strategy ? `?strategy=${strategy}` : "";
+  const suggestions = useLoad(() => (isManager ? api.get(`/reorder-suggestions${query}`) : Promise.resolve([])), [isManager, query]);
 
   const resolve = async (a) => {
     setActionError("");
@@ -89,7 +92,22 @@ export default function Alerts() {
       )}
       <p className="muted small">Alerts close by themselves when stock rises above the minimum.</p>
 
-      <h2 className="section">Reorder suggestions</h2>
+      <div className="page-head">
+        <h2 className="section">Reorder suggestions</h2>
+        {isManager && (
+          <label className="inline-select">
+            Strategy
+            <select value={strategy} onChange={(e) => setStrategy(e.target.value)}>
+              <option value="">Each product's own strategy</option>
+              {Object.entries(STRATEGY_LABEL).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label} (for all)
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
       {!isManager && <p className="muted">Reorder suggestions are visible to managers.</p>}
       {isManager && (
         <>
@@ -100,7 +118,7 @@ export default function Alerts() {
               <div className="order-head">
                 <h2>{g.supplierName}</h2>
                 {g.supplierId != null && (
-                  <Link to={`/orders/new?supplierId=${g.supplierId}`} className="btn btn-primary btn-sm">
+                  <Link to={`/orders/new?supplierId=${g.supplierId}${strategy ? `&strategy=${strategy}` : ""}`} className="btn btn-primary btn-sm">
                     Create order
                   </Link>
                 )}

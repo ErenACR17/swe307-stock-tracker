@@ -152,7 +152,7 @@ const STRATEGIES = ["FIXED_MIN_MAX", "DAILY_CONSUMPTION", "LEAD_TIME_CONSUMPTION
 
 function readProduct(body, existingId) {
   const text = (k) => String(body?.[k] ?? "").trim();
-  for (const k of ["sku", "barcode", "name", "category", "unit"]) {
+  for (const k of ["sku", "name", "category", "unit"]) {
     if (!text(k)) throw bad(`${k} is required.`);
   }
   const unitPrice = Number(body.unitPrice);
@@ -166,11 +166,12 @@ function readProduct(body, existingId) {
   if (supplierId !== null && !db.suppliers.some((s) => s.id === supplierId)) throw bad("supplierId does not exist.");
   if (db.products.some((p) => p.id !== existingId && p.sku.toLowerCase() === text("sku").toLowerCase()))
     throw conflict(`SKU ${text("sku")} already exists.`, "DUPLICATE_SKU");
-  if (db.products.some((p) => p.id !== existingId && p.barcode === text("barcode")))
+  // The barcode is optional (UC2); only a non-empty barcode has to be unique.
+  if (text("barcode") && db.products.some((p) => p.id !== existingId && p.barcode === text("barcode")))
     throw conflict(`Barcode ${text("barcode")} already exists.`, "DUPLICATE_BARCODE");
   return {
     sku: text("sku"),
-    barcode: text("barcode"),
+    barcode: text("barcode") || null,
     name: text("name"),
     category: text("category"),
     unit: text("unit"),
@@ -236,7 +237,7 @@ route("GET", "/products", ({ query }) => {
   const category = query.get("category");
   return db.products
     .filter((p) => p.isActive || query.get("includeInactive") === "true")
-    .filter((p) => !search || [p.name, p.sku, p.barcode].some((v) => v.toLowerCase().includes(search)))
+    .filter((p) => !search || [p.name, p.sku, p.barcode].some((v) => (v ?? "").toLowerCase().includes(search)))
     .filter((p) => !category || p.category === category)
     .filter((p) => query.get("lowStock") !== "true" || p.currentStock <= p.minStockLevel)
     .map(productView);

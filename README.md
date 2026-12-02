@@ -79,13 +79,15 @@ The API is then available at `http://localhost:5000/api` (check: `GET /api/healt
 
 ### 3. Run the frontend
 
+In a second terminal, from the repository root:
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-The application is then available at `http://localhost:5173` (Vite default port).
+The application is then available at `http://localhost:5173` (Vite default port). It uses the backend from step 2 through the Vite proxy (`/api` → `http://localhost:5000`). To try the screens without a backend, see `frontend/README.md` (mock mode).
 
 ### Demo accounts
 
@@ -98,6 +100,8 @@ Created by the seed script (`backend/prisma/seed.js`), for the local / demo data
 | Zeynep Kaya | staff2@demo.local | Staff | `Demo1234!` |
 
 ## Running the Tests
+
+The backend tests run against the database from step 2, so PostgreSQL must be running and the demo data loaded (`node prisma/seed.js`). They create and remove their own test records.
 
 ```bash
 cd backend

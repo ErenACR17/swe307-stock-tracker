@@ -1,10 +1,11 @@
 // The single API client. Screens only call api.get / api.post / ... and never fetch() directly.
-// VITE_USE_MOCK=true  -> src/mock/mock-data.json (default, no backend needed)
-// VITE_USE_MOCK=false -> real REST API at VITE_API_URL (docs/api-endpoints.md)
+// VITE_USE_MOCK=true -> src/mock/mock-data.json (no backend needed)
+// anything else, or not set -> real REST API at VITE_API_URL (docs/api-endpoints.md). The real API is the
+// default, so a fresh clone without frontend/.env talks to the backend started from the README.
 import { ApiError } from "./ApiError.js";
 import { mockRequest } from "./mockApi.js";
 
-export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== "false";
+export const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
 const BASE_URL = import.meta.env.VITE_API_URL || "/api";
 
 let getToken = () => null;
