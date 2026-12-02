@@ -18,11 +18,15 @@ export default function Layout() {
       <aside className="sidebar">
         <div className="brand">Stock Tracker</div>
         <nav aria-label="Main menu">
-          {items.map((s) => (
-            <NavLink key={s.path} to={s.path} end={s.path === "/"} className="nav-item">
-              {s.title}
-            </NavLink>
-          ))}
+          {items.map((s) => {
+            // Highlight only the exact page when another menu item lives below it (/movements vs /movements/new).
+            const end = s.path === "/" || items.some((o) => o.path.startsWith(`${s.path}/`));
+            return (
+              <NavLink key={s.path} to={s.path} end={end} className="nav-item">
+                {s.title}
+              </NavLink>
+            );
+          })}
         </nav>
         <div className="user-box">
           <div>{user.name}</div>
