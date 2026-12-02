@@ -94,7 +94,7 @@ function suggest(p, override) {
   return { quantity: known ? known.suggestedQuantity : toMax, strategy };
 }
 
-// Observer (LowStockAlert): open / update an alert while stock <= minimum, close it when stock is above it.
+// Observer (AlertService): open / update an alert while stock <= minimum, close it when stock is above it.
 function syncAlert(p) {
   const open = db.alerts.find((a) => a.productId === p.id && !a.isResolved);
   if (p.currentStock <= p.minStockLevel) {
