@@ -1,6 +1,6 @@
 # Demo Data Set and Demo Scenario
 
-Owner: Business Analyst (Efe Muhammed Orhan) · Status: draft v0.1
+Owner: Business Analyst (Efe Muhammed Orhan) · Status: final
 Files in this folder:
 - `seed.js` – loads the demo data into the database (proposed location: `backend/prisma/seed.js`)
 - `demo-qr-labels.pdf` – printable QR labels for the 12 demo products
