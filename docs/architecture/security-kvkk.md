@@ -54,7 +54,7 @@ Render has no region in Türkiye, so the database is outside the country. Under 
 - **Live demo:** the database holds only fictional demo data (`docs/demo/seed.js`). No real person's data is stored, so no personal data is transferred abroad.
 - **Real use by a business:** the business, as data controller, must either move the system to a server in Türkiye or sign the KVKK standard contract with the hosting provider and notify the Authority.
 
-**Why this does not contradict the decision matrix (5.9):** Alternative C (BaaS) was criticised for keeping data with a foreign provider. The difference is portability: our system is packaged with Docker Compose and uses plain PostgreSQL, so it can be moved to a server in Türkiye without code changes. With a BaaS platform, authentication, database rules and business logic are tied to the provider and are hard to move.
+**Why this does not contradict the decision matrix (5.9):** Alternative C (BaaS) was criticised for keeping data with a foreign provider. The difference is portability: our system is a standard Node.js application with a plain PostgreSQL database, so it can be moved to a server in Türkiye without code changes. With a BaaS platform, authentication, database rules and business logic are tied to the provider and are hard to move.
 
 ### References
 - Kişisel Verileri Koruma Kurumu, *Yurt Dışına Aktarım*. https://www.kvkk.gov.tr/Icerik/2053/Yurtdisina-Aktarim
