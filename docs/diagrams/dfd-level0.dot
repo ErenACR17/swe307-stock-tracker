@@ -1,0 +1,65 @@
+digraph DFD0 {
+  graph [label="DFD Level 0 – Small Business Inventory and Order Tracking System", labelloc=t, fontsize=20, fontname="DejaVu Sans", rankdir=TB, nodesep=0.7, ranksep=0.9, newrank=true, pad=0.3, dpi=110];
+  node [fontname="DejaVu Sans", fontsize=13];
+  edge [fontname="DejaVu Sans", fontsize=10.5, arrowsize=0.9];
+
+  node [shape=box, style=filled, fillcolor="#f2f2f2", color="#333333", width=1.2];
+  Staff; Manager;
+
+  node [shape=ellipse, style=filled, fillcolor="#e3efe8", color="#333333"];
+  P1 [label="1.0\nLog in"];
+  P2 [label="2.0\nRecord stock movements\nand raise alerts"];
+  P3 [label="3.0\nManage purchase\norders"];
+  P4 [label="4.0\nManage products\nand suppliers"];
+  P5 [label="5.0\nShow dashboard\nand history"];
+
+  node [shape=plaintext, style=filled, fillcolor="#fdf6dc", label=""];
+  D1 [label=<<table border="0" cellborder="0" sides="TB" cellpadding="6"><tr><td sides="TB" border="1">D1  Users</td></tr></table>>, fillcolor="none", style=""];
+  D2 [label=<<table border="0" cellborder="1" sides="TB" cellpadding="6" bgcolor="#fdf6dc"><tr><td sides="TB">D2  Products</td></tr></table>>, style=""];
+  D3 [label=<<table border="0" cellborder="1" sides="TB" cellpadding="6" bgcolor="#fdf6dc"><tr><td sides="TB">D3  Suppliers</td></tr></table>>, style=""];
+  D4 [label=<<table border="0" cellborder="1" sides="TB" cellpadding="6" bgcolor="#fdf6dc"><tr><td sides="TB">D4  Stock movements</td></tr></table>>, style=""];
+  D5 [label=<<table border="0" cellborder="1" sides="TB" cellpadding="6" bgcolor="#fdf6dc"><tr><td sides="TB">D5  Low-stock alerts</td></tr></table>>, style=""];
+  D6 [label=<<table border="0" cellborder="1" sides="TB" cellpadding="6" bgcolor="#fdf6dc"><tr><td sides="TB">D6  Purchase orders</td></tr></table>>, style=""];
+  D1 [label=<<table border="0" cellborder="1" sides="TB" cellpadding="6" bgcolor="#fdf6dc"><tr><td sides="TB">D1  Users</td></tr></table>>, style=""];
+
+  {rank=same; Staff; Manager;}
+  {rank=same; P2; P1; P4;}
+  {rank=same; D1; D3;}
+  Staff -> Manager [style=invis];
+  P2 -> P1 -> P4 [style=invis];
+  D1 -> D3 [style=invis];
+  D4 -> D5 -> D2 -> D6 [style=invis];
+  {rank=same; D4; D5; D2; D6;}
+  D1 -> P3 [style=invis]; D3 -> P3 [style=invis, weight=0];
+
+  Staff -> P1 [label="login details"];
+  Manager -> P1 [label="login details"];
+  P1 -> D1 [dir=both, label="user record"];
+
+  Staff -> P2 [label="movement (type,\nquantity, note), scan"];
+  P2 -> Staff [label="new quantity,\nalert message"];
+  Manager -> P2 [label="mark alert\nresolved"];
+  P2 -> D4 [label="movement"];
+  P2 -> D5 [label="alert"];
+  P2 -> D2 [dir=both, label="quantity"];
+
+  Manager -> P3 [label="orders, status changes,\ndelivery confirmation"];
+  P3 -> Manager [label="reorder suggestions,\norder status"];
+  D3 -> P3 [label="lead time"];
+  D4 -> P3 [label="usage of last 7 days"];
+  P3 -> D4 [label="stock-in\nmovements"];
+  P3 -> D5 [label="resolve\nalerts"];
+  P3 -> D2 [dir=both, label="quantity,\nstrategy"];
+  P3 -> D6 [dir=both, label="order data"];
+
+  Manager -> P4 [label="product and\nsupplier data"];
+  P4 -> D3 [label="supplier data"];
+  P4 -> D2 [label="product data"];
+
+  D4 -> P5 [label="movements"];
+  D5 -> P5 [label="alerts"];
+  D2 -> P5 [label="stock levels"];
+  D6 -> P5 [label="open orders"];
+  P5 -> Staff [label="dashboard, alerts,\nhistory"];
+  P5 -> Manager [label="dashboard, alerts,\nhistory"];
+}
