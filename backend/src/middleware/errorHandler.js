@@ -4,6 +4,9 @@ function errorHandler(err, req, res, next) {
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({ error: err.error, message: err.message });
   }
+  if (err.name === 'PrismaClientValidationError') {
+    return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'Invalid input type or format.' });
+  }
   if (err.code === 'P2002') {
     const field = err.meta?.target?.join(', ') || 'field';
     return res.status(409).json({ error: 'CONFLICT', message: `Duplicate value for ${field}.` });

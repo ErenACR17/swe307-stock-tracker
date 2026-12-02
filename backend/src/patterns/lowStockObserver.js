@@ -6,9 +6,16 @@ const stockEvents = new EventEmitter();
 
 async function handleStockChanged(productId) {
   const product = await prisma.product.findUnique({ where: { id: productId }, include: { supplier: true } });
-  if (!product || !product.isActive) return false;
+  if (!product) return false;
 
   const existingOpenAlert = await prisma.lowStockAlert.findFirst({ where: { productId: product.id, isResolved: false } });
+
+  if (!product.isActive) {
+    if (existingOpenAlert) {
+      await prisma.lowStockAlert.update({ where: { id: existingOpenAlert.id }, data: { isResolved: true, resolvedAt: new Date() } });
+    }
+    return false;
+  }
 
   if (product.currentStock <= product.minStockLevel) {
     const { suggestedQuantity, strategyUsed } = await calculateSuggestedQuantity(product);
@@ -18,9 +25,23 @@ async function handleStockChanged(productId) {
         data: { currentStock: product.currentStock, minStockLevel: product.minStockLevel, suggestedQuantity, strategyUsed },
       });
     } else {
-      await prisma.lowStockAlert.create({
-        data: { productId: product.id, currentStock: product.currentStock, minStockLevel: product.minStockLevel, suggestedQuantity, strategyUsed },
-      });
+      try {
+        await prisma.lowStockAlert.create({
+          data: { productId: product.id, currentStock: product.currentStock, minStockLevel: product.minStockLevel, suggestedQuantity, strategyUsed },
+        });
+      } catch (err) {
+        if (err.code === 'P2002') {
+          const concurrentAlert = await prisma.lowStockAlert.findFirst({ where: { productId: product.id, isResolved: false } });
+          if (concurrentAlert) {
+            await prisma.lowStockAlert.update({
+              where: { id: concurrentAlert.id },
+              data: { currentStock: product.currentStock, minStockLevel: product.minStockLevel, suggestedQuantity, strategyUsed },
+            });
+          }
+        } else {
+          throw err;
+        }
+      }
     }
     return true;
   }
@@ -31,18 +52,18 @@ async function handleStockChanged(productId) {
   return false;
 }
 
-stockEvents.on('stockChanged', ({ productId, resolve, reject }) => {
+stockEvents.on('stockChanged', ({ productId, resolve }) => {
   handleStockChanged(productId)
     .then((triggered) => resolve && resolve(triggered))
     .catch((err) => {
-      console.error('Observer error:', err);
-      if (reject) reject(err);
+      console.error('Observer error (non-blocking):', err);
+      if (resolve) resolve(false);
     });
 });
 
 function emitStockChanged(productId) {
-  return new Promise((resolve, reject) => {
-    stockEvents.emit('stockChanged', { productId, resolve, reject });
+  return new Promise((resolve) => {
+    stockEvents.emit('stockChanged', { productId, resolve });
   });
 }
 

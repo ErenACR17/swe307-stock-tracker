@@ -3,7 +3,7 @@ const prisma = require('../prisma');
 const AppError = require('../utils/AppError');
 const { authenticate, requireRole } = require('../middleware/auth');
 const { emitStockChanged } = require('../patterns/lowStockObserver');
-const { parsePositiveInt, validateStrategy } = require('../utils/validate');
+const { parsePositiveInt, parseNonNegativeInt, parseNonNegativeNumber, validateStrategy } = require('../utils/validate');
 
 const fmt = (p) => ({
   id: p.id, sku: p.sku, barcode: p.barcode, name: p.name, category: p.category, unit: p.unit,
@@ -48,17 +48,18 @@ router.post('/', authenticate, requireRole('MANAGER'), async (req, res, next) =>
     const { sku, barcode, name, category, unit = 'pcs', unitPrice, initialStock = 0, minStockLevel = 5, maxStockLevel = 20, reorderStrategy = 'FIXED_MIN_MAX', supplierId } = req.body;
     if (!sku || !name || !category || unitPrice === undefined) throw new AppError(400, 'VALIDATION_ERROR', 'sku, name, category and unitPrice are required.');
     validateStrategy(reorderStrategy);
+    const price = parseNonNegativeNumber(unitPrice, 'unitPrice');
+    const initQty = parseNonNegativeInt(initialStock, 'initialStock');
+    const minLvl = parseNonNegativeInt(minStockLevel, 'minStockLevel');
+    const maxLvl = parseNonNegativeInt(maxStockLevel, 'maxStockLevel');
+    if (maxLvl < minLvl) throw new AppError(400, 'VALIDATION_ERROR', 'maxStockLevel must be >= minStockLevel.');
     const sid = supplierId !== undefined && supplierId !== null && supplierId !== '' ? parsePositiveInt(supplierId, 'supplierId') : null;
-    if (Number.isNaN(Number(unitPrice)) || Number(unitPrice) < 0 || Number(minStockLevel) < 0 || Number(maxStockLevel) < Number(minStockLevel) || Number(initialStock) < 0) {
-      throw new AppError(400, 'VALIDATION_ERROR', 'Invalid price, stock levels, or initialStock.');
-    }
 
     const created = await prisma.$transaction(async (tx) => {
       const p = await tx.product.create({
-        data: { sku, barcode: barcode || null, name, category, unit, unitPrice: Number(unitPrice), currentStock: 0, minStockLevel: Number(minStockLevel), maxStockLevel: Number(maxStockLevel), reorderStrategy, supplierId: sid },
+        data: { sku, barcode: barcode || null, name, category, unit, unitPrice: price, currentStock: 0, minStockLevel: minLvl, maxStockLevel: maxLvl, reorderStrategy, supplierId: sid },
         include: { supplier: true },
       });
-      const initQty = Math.floor(Number(initialStock));
       if (initQty > 0) {
         await tx.stockMovement.create({ data: { productId: p.id, userId: req.user.id, type: 'IN', quantity: initQty, note: 'Opening stock' } });
         return tx.product.update({ where: { id: p.id }, data: { currentStock: initQty }, include: { supplier: true } });
@@ -80,24 +81,17 @@ router.put('/:id', authenticate, requireRole('MANAGER'), async (req, res, next) 
     const existing = await prisma.product.findUnique({ where: { id } });
     if (!existing) throw new AppError(404, 'NOT_FOUND', 'Product not found.');
 
-    const nextMin = minStockLevel !== undefined ? Number(minStockLevel) : existing.minStockLevel;
-    const nextMax = maxStockLevel !== undefined ? Number(maxStockLevel) : existing.maxStockLevel;
-    if (Number.isNaN(nextMin) || Number.isNaN(nextMax) || nextMin < 0 || nextMax < nextMin) {
-      throw new AppError(400, 'VALIDATION_ERROR', 'minStockLevel must be >= 0 and maxStockLevel must be >= minStockLevel.');
-    }
-    if (unitPrice !== undefined && (Number.isNaN(Number(unitPrice)) || Number(unitPrice) < 0)) {
-      throw new AppError(400, 'VALIDATION_ERROR', 'unitPrice must be >= 0.');
-    }
-
-    const sid = supplierId !== undefined
-      ? (supplierId ? parsePositiveInt(supplierId, 'supplierId') : null)
-      : undefined;
+    const nextMin = minStockLevel !== undefined ? parseNonNegativeInt(minStockLevel, 'minStockLevel') : existing.minStockLevel;
+    const nextMax = maxStockLevel !== undefined ? parseNonNegativeInt(maxStockLevel, 'maxStockLevel') : existing.maxStockLevel;
+    if (nextMax < nextMin) throw new AppError(400, 'VALIDATION_ERROR', 'maxStockLevel must be >= minStockLevel.');
+    const nextPrice = unitPrice !== undefined ? parseNonNegativeNumber(unitPrice, 'unitPrice') : undefined;
+    const sid = supplierId !== undefined ? (supplierId ? parsePositiveInt(supplierId, 'supplierId') : null) : undefined;
 
     const updated = await prisma.product.update({
       where: { id },
       data: {
         sku, barcode, name, category, unit, reorderStrategy,
-        ...(unitPrice !== undefined && { unitPrice: Number(unitPrice) }),
+        ...(nextPrice !== undefined && { unitPrice: nextPrice }),
         ...(minStockLevel !== undefined && { minStockLevel: nextMin }),
         ...(maxStockLevel !== undefined && { maxStockLevel: nextMax }),
         ...(sid !== undefined && { supplierId: sid }),
@@ -114,6 +108,7 @@ router.delete('/:id', authenticate, requireRole('MANAGER'), async (req, res, nex
   try {
     const id = parsePositiveInt(req.params.id, 'id');
     await prisma.product.update({ where: { id }, data: { isActive: false } });
+    await emitStockChanged(id);
     res.status(204).send();
   } catch (err) { next(err); }
 });
