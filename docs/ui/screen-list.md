@@ -53,13 +53,6 @@ Wireframes: 10 screens on the Design canvas. Navigation between screens works in
 - **Deleting a product deactivates it** (`isActive = false`); its movements, orders and alerts are kept. The product list shows *Deactivate* with a confirmation instead of *Delete*.
 - **Initial stock** on the product form is saved as a *Stock In* movement with the note *Opening stock*; when editing, the current stock is read-only.
 - The API examples use the demo accounts and demo data (`manager@demo.local`, Milk 1 L, Aegean Dairy).
-- The dashboard's open-order card uses `GET /api/purchase-orders?status=DRAFT,SENT,CONFIRMED`; "open" means not yet delivered or cancelled.
+- The dashboard's *Open orders* count comes from `openOrdersCount` in `GET /api/dashboard/summary` (orders in `DRAFT`, `SENT` or `CONFIRMED`, i.e. not yet delivered or cancelled). The order details in the card (supplier, items) use `GET /api/purchase-orders?status=DRAFT,SENT,CONFIRMED`.
 - An order can be marked *Delivered* from *Sent* or *Confirmed*.
 - `docs/demo/seed.js`, the demo QR labels, the wireframes and the mock data all use the same English names.
-
-## Wireframe updates still to make on the Design canvas
-
-- Screen 3: rename the *Delete* action to *Deactivate* and remove the "to be decided" note.
-- Screen 4: barcode placeholder `2000000000015` (corrected check digit); strategy placeholder `DAILY_CONSUMPTION` for Milk 1 L.
-- Screen 7: change the footnote to "Staff sees this screen read-only".
-- Screen 10: the *7 days ago* sale of Milk 1 L is −5 in the seed data, not −7.
