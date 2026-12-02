@@ -50,8 +50,6 @@ swe307-stock-tracker/
 
 ## Getting Started
 
-> TODO: the Backend Developer completes these steps once the project is runnable and verifies them on a clean machine.
-
 ### Prerequisites
 
 - Node.js 20 or later
@@ -91,7 +89,7 @@ The application is then available at `http://localhost:5173` (Vite default port)
 
 ### Demo accounts
 
-Created by the seed script (`docs/demo/seed.js`), for the local / demo database only:
+Created by the seed script (`backend/prisma/seed.js`), for the local / demo database only:
 
 | Name | E-mail | Role | Password |
 |---|---|---|---|
