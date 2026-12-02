@@ -44,7 +44,7 @@ Verifies API and database connectivity.
 ```
 
 ### `POST /api/auth/login` `[Public]`
-Authenticates a user and returns a JWT token.
+Authenticates an active user and returns a JWT token. Returns `401 Unauthorized` if credentials are invalid or if the account is deactivated (`isActive = false`).
 
 **Request Body:**
 ```json
@@ -374,3 +374,13 @@ Computes real-time restock recommendations for all low-stock products using the 
   }
 ]
 ```
+
+---
+
+## 9. Users (KVKK Access Revocation)
+
+### `GET /api/users` `[MANAGER]`
+Lists all staff and manager accounts (`id`, `name`, `email`, `role`, `isActive`, `createdAt`).
+
+### `PATCH /api/users/:id/deactivate` `[MANAGER]`
+Deactivates a user account (`isActive = false`). Deactivated users cannot log in and any existing JWT token is rejected with `401 Unauthorized`. Users are never hard-deleted so `stock_movements` and `purchase_orders` audit logs remain intact. Managers cannot deactivate their own account (`400`).
