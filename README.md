@@ -111,11 +111,11 @@ npm test
 | Member | Role | Main responsibilities |
 |---|---|---|
 | Eren Acar (Project Manager) | Project Manager | Planning, WBS, Gantt/PERT, critical path, effort estimation, report assembly |
-| Efe Muhammed Orhan | Business Analyst | Problem definition, scope, stakeholders, fact-finding, requirements, use cases, DFDs, decision table |
+| Efe Muhammed Orhan | Business Analyst | Problem definition, scope, stakeholders, fact-finding, requirements, use cases, literature review, demo data |
 | Yusuf Sever | Frontend / UX | Screen designs, user flows, frontend implementation, screenshots |
 | Eray Tundzhay Sezgin | Backend Developer | Database, REST API, backend unit tests, class and sequence diagrams |
 | Zülal Begüm Özgün | System Architect | Architecture, design patterns, security and KVKK, UML design diagrams, alternatives |
-| Efe Kunttas | Value Analyst / QA | Feasibility, cost–benefit, NPV, ROI, payback, test cases and results |
+| Efe Kunttaş | Value Analyst / QA | Feasibility, cost–benefit, NPV, ROI, payback, DFDs, decision table, test cases and results |
 
 The full Role and Contribution Matrix is in the project report (`docs/report`).
 

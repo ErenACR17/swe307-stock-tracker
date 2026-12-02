@@ -1,0 +1,30 @@
+digraph WBS {
+rankdir=LR; nodesep=0.12; ranksep=0.7; dpi=170; bgcolor=white; splines=ortho;
+node [shape=box, style="rounded,filled", fillcolor="#ffffff", color="#475569", fontname="DejaVu Sans", fontsize=10, margin="0.12,0.06", width=2.4];
+edge [color="#94a3b8", arrowhead=none];
+label="Work breakdown structure – Small Business Inventory and Order Tracking System"; labelloc=t; fontname="DejaVu Sans"; fontsize=13;
+root [label="0  Stock tracker\nterm project", fillcolor="#dbeafe", fontsize=11, width=1.8];
+p1 [label="1  Project management\n(Eren)", fillcolor="#f1f5f9"];
+p2 [label="2  Architecture and data\ndesign (Zülal, Eray)", fillcolor="#f1f5f9"];
+p3 [label="3  Analysis and\nrequirements (Efe O.)", fillcolor="#f1f5f9"];
+p4 [label="4  UI and system design\n(Yusuf, Zülal, Eray)", fillcolor="#f1f5f9"];
+p5 [label="5  Value analysis\nand QA (Efe K.)", fillcolor="#f1f5f9"];
+p6 [label="6  Implementation\n(Eray, Yusuf)", fillcolor="#f1f5f9"];
+p7 [label="7  Delivery\n(Eren, team)", fillcolor="#f1f5f9"];
+a11 [label="1.1  Initiation, repository, roles (A)"]; a12 [label="1.2  FPA and COCOMO (H)"]; a13 [label="1.3  WBS, Gantt, PERT (L)"];
+a21 [label="2.1  Architecture, stack, alternatives (B)"]; a22 [label="2.2  DB schema and API contract (D)"];
+a31 [label="3.1  Problem, scope, stakeholders (C)"]; a32 [label="3.2  Survey, requirements, use cases (E)"]; a33 [label="3.3  Demo data, seed, QR labels (G)"];
+a41 [label="4.1  Wireframes and mock data (F)"]; a42 [label="4.2  Design diagrams and KVKK (M)"];
+a51 [label="5.1  Feasibility, value, test plan, DFDs (I)"]; a52 [label="5.2  Test execution and results (O)"];
+a61 [label="6.1  Backend and unit tests (J)"]; a62 [label="6.2  Frontend and QR scanning (K)"]; a63 [label="6.3  Integration and live demo (N)"];
+a71 [label="7.1  Report assembly, AI statement (P)"]; a72 [label="7.2  Slides and demo video (Q)"];
+node [width=3.6];
+root -> p1; root -> p2; root -> p3; root -> p4; root -> p5; root -> p6; root -> p7;
+p1 -> a11; p1 -> a12; p1 -> a13;
+p2 -> a21; p2 -> a22;
+p3 -> a31; p3 -> a32; p3 -> a33;
+p4 -> a41; p4 -> a42;
+p5 -> a51; p5 -> a52;
+p6 -> a61; p6 -> a62; p6 -> a63;
+p7 -> a71; p7 -> a72;
+}
