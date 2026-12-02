@@ -20,8 +20,8 @@ afterAll(async () => {
   const testProducts = await prisma.product.findMany({ where: { sku: { startsWith: 'TST-' } }, select: { id: true } });
   const ids = testProducts.map((p) => p.id);
   if (ids.length > 0) {
-    const items = await prisma.purchaseOrderItem.findMany({ where: { productId: { in: ids } }, select: { purchaseOrderId: true } });
-    const orderIds = [...new Set(items.map((i) => i.purchaseOrderId))];
+    const items = await prisma.purchaseOrderItem.findMany({ where: { productId: { in: ids } }, select: { orderId: true } });
+    const orderIds = [...new Set(items.map((i) => i.orderId))];
     await prisma.lowStockAlert.deleteMany({ where: { productId: { in: ids } } });
     await prisma.purchaseOrderItem.deleteMany({ where: { productId: { in: ids } } });
     if (orderIds.length > 0) await prisma.purchaseOrder.deleteMany({ where: { id: { in: orderIds } } });
