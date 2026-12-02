@@ -1,0 +1,21 @@
+const AppError = require('../utils/AppError');
+
+function errorHandler(err, req, res, next) {
+  if (err instanceof AppError) {
+    return res.status(err.statusCode).json({ error: err.error, message: err.message });
+  }
+  if (err.code === 'P2002') {
+    const field = err.meta?.target?.join(', ') || 'field';
+    return res.status(409).json({ error: 'CONFLICT', message: `Duplicate value for ${field}.` });
+  }
+  if (err.code === 'P2003') {
+    return res.status(409).json({ error: 'CONFLICT', message: 'Resource is referenced by other records and cannot be deleted.' });
+  }
+  if (err.code === 'P2025') {
+    return res.status(404).json({ error: 'NOT_FOUND', message: 'Requested resource was not found.' });
+  }
+  console.error(err);
+  return res.status(500).json({ error: 'INTERNAL_SERVER_ERROR', message: 'An unexpected error occurred.' });
+}
+
+module.exports = errorHandler;
