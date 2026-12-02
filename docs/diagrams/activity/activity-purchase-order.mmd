@@ -1,0 +1,50 @@
+---
+title: UML Activity Diagram 2 – From low-stock suggestion to delivered order (UC7, UC8, UC9, UC10)
+---
+flowchart TB
+  start((" ")):::initial
+  subgraph M["Manager"]
+    m1["Open Alerts & Suggestions"]
+    m2["Select suggested products,<br/>Create order from selected"]
+    m3["Check / change quantities<br/>and unit costs"]
+    m4["Save order"]
+    m5["Send order to supplier<br/>(phone, e-mail or in person)"]
+    m6["Mark as Sent"]
+    d3{"Supplier confirms<br/>separately?"}
+    m7["Mark as Confirmed"]
+    m8["Check delivered goods<br/>against the order"]
+    m9["Mark as Delivered and confirm"]
+    d5{"Goods missing<br/>or damaged?"}
+    m10["Record Write-off<br/>(missing / damaged in delivery)"]
+    d6{"Cancel the order?"}
+    m11["Cancel after confirmation"]
+  end
+  subgraph SYS["System"]
+    s1["Group suggestions by supplier,<br/>pre-fill quantities"]
+    d1{"At least one line<br/>with quantity > 0?"}
+    s2["Calculate total, save as DRAFT<br/>with order number"]
+    s3["Status SENT, store time"]
+    s4["Status CONFIRMED, store time"]
+    s5["One transaction: Stock In per line,<br/>update quantities, status DELIVERED"]
+    d4{"Transaction OK?"}
+    s6["Roll back, order keeps status,<br/>show error"]
+    s7["Resolve alerts of products<br/>now above minimum"]
+    s8["Status CANCELLED"]
+  end
+  stop((" ")):::final
+
+  start --> m1 --> m2 --> s1 --> m3 --> m4 --> d1
+  d1 -- "no: show error" --> m3
+  d1 -- yes --> s2 --> d6
+  d6 -- yes --> m11 --> s8 --> stop
+  d6 -- no --> m5 --> m6 --> s3 --> d3
+  d3 -- yes --> m7 --> s4 --> m8
+  d3 -- no --> m8
+  m8 --> m9 --> s5 --> d4
+  d4 -- no --> s6 --> m9
+  d4 -- yes --> s7 --> d5
+  d5 -- yes --> m10 --> stop
+  d5 -- no --> stop
+
+  classDef initial fill:#222,stroke:#222,color:#222
+  classDef final fill:#222,stroke:#fff,stroke-width:4px,color:#222
