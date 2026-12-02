@@ -50,4 +50,4 @@ flowchart TB
 ## Open points
 
 - [x] Backend to confirm the entity list against the database schema (see `docs/database-schema.md`).
-- [ ] Decide Render vs Railway for the live demo.
+- [x] Decide Render vs Railway for the live demo: Render, Frankfurt (EU Central) – decided 2 Dec 2026.
