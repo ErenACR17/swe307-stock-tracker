@@ -5,7 +5,7 @@ sequenceDiagram
   autonumber
   actor Staff
   participant UI as React SPA<br/>(Stock Movement screen)
-  participant API as Express API<br/>(auth middleware + controller)
+  participant API as Express API<br/>(auth middleware + route)
   participant SS as StockService
   participant DB as Prisma / PostgreSQL
   participant AS as AlertService<br/>(StockObserver)
@@ -13,17 +13,18 @@ sequenceDiagram
 
   Staff->>UI: select product (list or QR scan), type OUT, qty 6, note
   UI->>API: POST /api/stock-movements {productId, type, quantity, note} + JWT
-  API->>API: verify JWT, role MANAGER or STAFF
+  API->>API: verify JWT & user.isActive (401 if deactivated)
   API->>SS: recordMovement(userId, productId, OUT, 6, note)
-  SS->>DB: BEGIN, then SELECT product FOR UPDATE
-  DB-->>SS: product (currentStock = 18)
-  alt quantity > currentStock
+  SS->>DB: BEGIN transaction
+  SS->>DB: atomic UPDATE products SET currentStock -= 6 WHERE id = pid AND isActive = true AND currentStock >= 6
+  alt 0 rows updated (inactive product or insufficient stock)
+    SS->>DB: SELECT product to check existence / isActive / currentStock
     SS->>DB: ROLLBACK
-    SS-->>API: error INSUFFICIENT_STOCK
+    SS-->>API: error PRODUCT_INACTIVE or INSUFFICIENT_STOCK
     API-->>UI: 400 {error, message}
-    UI-->>Staff: show available quantity
-  else enough stock
-    SS->>DB: INSERT stock_movements, then UPDATE products SET currentStock = 12
+    UI-->>Staff: show error / available quantity
+  else stock updated
+    SS->>DB: INSERT stock_movements
     SS->>DB: COMMIT
     SS->>AS: onStockChanged(product)  [Observer]
     alt currentStock <= minStockLevel

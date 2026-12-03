@@ -5,7 +5,7 @@ sequenceDiagram
   autonumber
   actor Manager
   participant UI as React SPA<br/>(Purchase Orders screen)
-  participant API as Express API<br/>(auth middleware + controller)
+  participant API as Express API<br/>(auth middleware + route)
   participant POS as PurchaseOrderService
   participant SS as StockService
   participant DB as Prisma / PostgreSQL
@@ -13,7 +13,7 @@ sequenceDiagram
 
   Manager->>UI: open order no. 4, select "Mark as Delivered", confirm
   UI->>API: PATCH /api/purchase-orders/4/status {status: DELIVERED} + JWT
-  API->>API: verify JWT, role must be MANAGER
+  API->>API: verify JWT & user.isActive, role must be MANAGER
   alt role is STAFF
     API-->>UI: 403 FORBIDDEN
   else role is MANAGER
@@ -26,12 +26,19 @@ sequenceDiagram
       API-->>UI: 400 {error, message}
     else allowed (SENT or CONFIRMED -> DELIVERED)
       POS->>DB: BEGIN transaction
+      POS->>DB: atomic UPDATE purchase_orders SET status = DELIVERED WHERE id = 4 AND status = prev
       loop for each order item
-        POS->>SS: add IN movement (productId, quantity, note: Order 4 received)
-        SS->>DB: INSERT stock_movements, then UPDATE products.currentStock
+        POS->>SS: add IN movement (productId, quantity, note: Order #4 received)
+        SS->>DB: atomic UPDATE products SET currentStock += qty WHERE id = productId AND isActive = true
+        alt product is inactive (0 rows updated)
+          SS->>DB: ROLLBACK (order keeps previous status, no movements saved)
+          SS-->>API: error PRODUCT_INACTIVE
+          API-->>UI: 400 {error, message}
+        else product is active
+          SS->>DB: INSERT stock_movements
+        end
       end
-      POS->>DB: UPDATE purchase_orders SET status = DELIVERED
-      POS->>DB: COMMIT (on any error: ROLLBACK, order keeps its status)
+      POS->>DB: COMMIT (on any DB error: ROLLBACK, order keeps its status)
       loop for each changed product
         SS->>AS: onStockChanged(product)  [Observer]
         AS->>DB: resolve open alert if stock > minStockLevel
