@@ -1,4 +1,4 @@
-# Architecture Overview (Report 5.8) – draft v0.1
+# Architecture Overview (Report 5.8)
 
 Three-tier, layered monolith: a React single-page application talks to a REST API over HTTPS/JSON; the API is layered internally (routes → controllers → services → repository) and stores data in PostgreSQL.
 

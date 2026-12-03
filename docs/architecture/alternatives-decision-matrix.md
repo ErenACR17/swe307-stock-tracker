@@ -1,6 +1,6 @@
 # Alternative Approaches (Report 5.9)
 
-Owner: System Architect · Status: draft v0.1
+Owner: System Architect · Status: v1.0 (final)
 
 ## 1. Alternatives
 

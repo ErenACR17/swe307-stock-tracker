@@ -1,4 +1,4 @@
-> **DRAFT** — Report section 5.6 (decision table with rule reduction). Drafted with Claude (AI); to be checked and understood by the Value / QA analyst before submission. It is built on UC4, UC6, UC7 and UC8 in 5.6 and on the strategies in `docs/database-schema.md`.
+> **Note:** Report section 5.6 (decision table with rule reduction). Drafted with Claude (AI); AI use is declared in 5.14. It is built on UC4, UC6, UC7 and UC8 in 5.6 and on the strategies in `docs/database-schema.md`.
 >
 > **Team decision (2 December 2026):** UC7 suggests a reorder for every product at or below its minimum, also when an order for it is already open. The table therefore has no condition for open orders.
 
