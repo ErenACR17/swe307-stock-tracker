@@ -14,7 +14,7 @@ This document defines the relational database schema and Prisma data model for t
 erDiagram
     USERS ||--o{ STOCK_MOVEMENTS : records
     USERS ||--o{ PURCHASE_ORDERS : creates
-    SUPPLIERS ||--o{ PRODUCTS : supplies
+    SUPPLIERS |o--o{ PRODUCTS : supplies
     SUPPLIERS ||--o{ PURCHASE_ORDERS : receives
     PRODUCTS ||--o{ STOCK_MOVEMENTS : tracks
     PRODUCTS ||--o{ PURCHASE_ORDER_ITEMS : included_in
@@ -388,7 +388,7 @@ model LowStockAlert {
 
 ---
 
-## 5. CHECK Constraints (added to the first migration)
+## 5. CHECK Constraints & Partial Unique Index (added to the migrations)
 
 Prisma cannot express `CHECK` constraints, so they are added as raw SQL to the first migration file (`backend/prisma/migrations/<timestamp>_init/migration.sql`). The services validate the same rules first and return `400 Bad Request`; the constraints are the last safety net.
 
@@ -400,4 +400,7 @@ ALTER TABLE suppliers            ADD CONSTRAINT chk_suppliers_lead   CHECK (lead
 ALTER TABLE stock_movements      ADD CONSTRAINT chk_movements_qty    CHECK (quantity > 0);
 ALTER TABLE purchase_order_items ADD CONSTRAINT chk_items_qty        CHECK (quantity > 0);
 ALTER TABLE purchase_order_items ADD CONSTRAINT chk_items_cost       CHECK (unit_cost >= 0);
+
+-- Enforce at most one unresolved alert per product:
+CREATE UNIQUE INDEX uq_open_alert_per_product ON low_stock_alerts (product_id) WHERE is_resolved = false;
 ```

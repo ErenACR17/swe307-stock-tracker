@@ -34,7 +34,7 @@ router.get('/reorder-suggestions', authenticate, requireRole('MANAGER'), async (
     validateStrategy(req.query.strategy);
     const products = await prisma.product.findMany({ where: { isActive: true }, include: { supplier: true }, orderBy: { id: 'asc' } });
     const lowProducts = products.filter((p) => p.currentStock <= p.minStockLevel);
-    const computed = await Promise.all(lowProducts.map(async (p) => {
+    const results = await Promise.all(lowProducts.map(async (p) => {
       const { suggestedQuantity, strategyUsed } = await calculateSuggestedQuantity(p, req.query.strategy);
       return {
         productId: p.id, productName: p.name, supplierId: p.supplierId, supplierName: p.supplier?.name || null,
@@ -42,7 +42,7 @@ router.get('/reorder-suggestions', authenticate, requireRole('MANAGER'), async (
         suggestedQuantity, strategyUsed,
       };
     }));
-    res.json(computed.filter((item) => item.suggestedQuantity > 0));
+    res.json(results);
   } catch (err) { next(err); }
 });
 

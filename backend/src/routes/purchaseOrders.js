@@ -48,10 +48,30 @@ router.post('/', authenticate, requireRole('MANAGER'), async (req, res, next) =>
     const parsedItems = items.map((item) => {
       const pid = parsePositiveInt(item.productId, 'item.productId');
       const qty = parsePositiveInt(item.quantity, 'item.quantity');
+      if (item.unitCost === undefined || item.unitCost === null || (typeof item.unitCost === 'string' && item.unitCost.trim() === '') || typeof item.unitCost === 'boolean') {
+        throw new AppError(400, 'VALIDATION_ERROR', 'item.unitCost is required and must be >= 0.');
+      }
       const cost = Number(item.unitCost);
-      if (Number.isNaN(cost) || cost < 0) throw new AppError(400, 'VALIDATION_ERROR', 'item.unitCost must be >= 0.');
+      if (!Number.isFinite(cost) || cost < 0) throw new AppError(400, 'VALIDATION_ERROR', 'item.unitCost must be >= 0.');
       return { productId: pid, quantity: qty, unitCost: cost };
     });
+
+    const supplier = await prisma.supplier.findUnique({ where: { id: sid } });
+    if (!supplier) throw new AppError(404, 'NOT_FOUND', 'Supplier not found.');
+
+    const uniqueProductIds = [...new Set(parsedItems.map((i) => i.productId))];
+    const products = await prisma.product.findMany({ where: { id: { in: uniqueProductIds } } });
+    if (products.length !== uniqueProductIds.length) {
+      throw new AppError(404, 'NOT_FOUND', 'One or more ordered products were not found.');
+    }
+    for (const p of products) {
+      if (!p.isActive) {
+        throw new AppError(400, 'PRODUCT_INACTIVE', `Product "${p.name}" (ID ${p.id}) is inactive and cannot be ordered.`);
+      }
+      if (p.supplierId !== sid) {
+        throw new AppError(400, 'VALIDATION_ERROR', `Product "${p.name}" (ID ${p.id}) does not belong to supplier ID ${sid}.`);
+      }
+    }
 
     const totalAmount = parsedItems.reduce((sum, i) => sum + i.quantity * i.unitCost, 0);
     const created = await prisma.purchaseOrder.create({
@@ -85,8 +105,16 @@ router.patch('/:id/status', authenticate, requireRole('MANAGER'), async (req, re
 
       if (status === 'DELIVERED') {
         for (const item of order.items) {
+          const { count: prodUpdated } = await tx.product.updateMany({
+            where: { id: item.productId, isActive: true },
+            data: { currentStock: { increment: item.quantity } },
+          });
+          if (prodUpdated === 0) {
+            const prod = await tx.product.findUnique({ where: { id: item.productId } });
+            if (!prod) throw new AppError(404, 'NOT_FOUND', `Product ID ${item.productId} not found.`);
+            throw new AppError(400, 'PRODUCT_INACTIVE', `Cannot deliver order: product "${prod.name}" is inactive.`);
+          }
           await tx.stockMovement.create({ data: { productId: item.productId, userId: req.user.id, type: 'IN', quantity: item.quantity, note: `Order #${order.id} received` } });
-          await tx.product.update({ where: { id: item.productId }, data: { currentStock: { increment: item.quantity } } });
         }
       }
 

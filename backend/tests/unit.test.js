@@ -9,7 +9,7 @@ let defaultSupplierId;
 const RUN_ID = Date.now();
 
 beforeAll(async () => {
-  const mgr = await request(app).post('/api/auth/login').send({ email: 'manager@demo.local', password: 'Demo1234!' });
+  const mgr = await request(app).post('/api/auth/login').send({ email: 'Manager@Demo.Local', password: 'Demo1234!' });
   managerToken = mgr.body.token;
   managerId = mgr.body.user.id;
   const sup = await request(app).get('/api/suppliers').set('Authorization', `Bearer ${managerToken}`);
@@ -111,7 +111,7 @@ describe('Unit Tests: Reorder Strategies (TC-31..35) & Delivery Transaction Roll
     expect(res.body.find((x) => x.productId === product.id)?.suggestedQuantity).toBe(6);
   });
 
-  test('TC-34: Products above minStockLevel are excluded and computed quantity is never negative', async () => {
+  test('TC-34: Products above minStockLevel are excluded, all low-stock products are returned, and suggestion is never negative', async () => {
     const healthyProduct = await prisma.product.create({
       data: {
         sku: `UNIT-${RUN_ID}-OK`,
@@ -127,13 +127,31 @@ describe('Unit Tests: Reorder Strategies (TC-31..35) & Delivery Transaction Roll
       include: { supplier: true },
     });
 
+    const zeroSuggestionLowProduct = await prisma.product.create({
+      data: {
+        sku: `UNIT-${RUN_ID}-ZERO`,
+        name: 'Unit Zero Suggestion Low Stock',
+        category: 'Dairy',
+        unitPrice: 15,
+        currentStock: 5,
+        minStockLevel: 5,
+        maxStockLevel: 5,
+        reorderStrategy: 'FIXED_MIN_MAX',
+        supplierId: defaultSupplierId,
+      },
+      include: { supplier: true },
+    });
+
     const overMaxCalc = await calculateSuggestedQuantity({ currentStock: 25, maxStockLevel: 20, reorderStrategy: 'FIXED_MIN_MAX' });
     expect(overMaxCalc.suggestedQuantity).toBe(0);
 
     const res = await request(app).get('/api/reorder-suggestions').set('Authorization', `Bearer ${managerToken}`);
     expect(res.status).toBe(200);
     expect(res.body.some((x) => x.productId === healthyProduct.id)).toBe(false);
-    expect(res.body.every((x) => x.suggestedQuantity > 0)).toBe(true);
+    const zeroMatch = res.body.find((x) => x.productId === zeroSuggestionLowProduct.id);
+    expect(zeroMatch).toBeDefined();
+    expect(zeroMatch.suggestedQuantity).toBe(0);
+    expect(res.body.every((x) => x.suggestedQuantity >= 0)).toBe(true);
   });
 
   test('TC-35: Low-stock product already in DRAFT, SENT, or CONFIRMED order still appears in suggestions', async () => {
@@ -197,8 +215,8 @@ describe('Unit Tests: Reorder Strategies (TC-31..35) & Delivery Transaction Roll
     const txSpy = jest.spyOn(prisma, '$transaction').mockImplementation((cb) => {
       return origTx(async (tx) => {
         let updateCount = 0;
-        const origProductUpdate = tx.product.update.bind(tx.product);
-        tx.product.update = async (args) => {
+        const origProductUpdate = tx.product.updateMany.bind(tx.product);
+        tx.product.updateMany = async (args) => {
           updateCount += 1;
           if (updateCount === 2) {
             throw new Error('Simulated DB failure while saving second delivery line');
@@ -226,5 +244,62 @@ describe('Unit Tests: Reorder Strategies (TC-31..35) & Delivery Transaction Roll
     expect(unchangedP1.currentStock).toBe(10);
     expect(unchangedP2.currentStock).toBe(20);
     expect(savedMovements).toHaveLength(0);
+  });
+
+  test('Validation & Integrity: blocks delivery of inactive products, empty PUT fields, missing supplier (404), mismatched supplier items, and missing unitCost', async () => {
+    const otherSup = await prisma.supplier.create({ data: { name: `UNIT-${RUN_ID}-OTHER-SUP`, leadTimeDays: 2 } });
+    const p1 = await prisma.product.create({
+      data: { sku: `UNIT-${RUN_ID}-VAL1`, name: 'Validation Item', category: 'Dairy', unitPrice: 12, currentStock: 10, minStockLevel: 3, maxStockLevel: 20, supplierId: defaultSupplierId },
+    });
+
+    // Empty name/SKU on PUT rejected
+    const badProdPut = await request(app).put(`/api/products/${p1.id}`).set('Authorization', `Bearer ${managerToken}`).send({ name: '   ', sku: '' });
+    expect(badProdPut.status).toBe(400);
+
+    const badSupPut = await request(app).put(`/api/suppliers/${otherSup.id}`).set('Authorization', `Bearer ${managerToken}`).send({ name: '  ' });
+    expect(badSupPut.status).toBe(400);
+
+    // Non-existent supplier returns 404
+    const missingSupProd = await request(app)
+      .post('/api/products')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ sku: `UNIT-${RUN_ID}-NOSUP`, name: 'No Supplier Prod', category: 'Dairy', unitPrice: 10, supplierId: 999999 });
+    expect(missingSupProd.status).toBe(404);
+
+    // Mismatched supplier product & missing unitCost rejected on PO create
+    const wrongSupOrder = await request(app)
+      .post('/api/purchase-orders')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ supplierId: otherSup.id, items: [{ productId: p1.id, quantity: 3, unitCost: 10 }] });
+    expect(wrongSupOrder.status).toBe(400);
+
+    const emptyCostOrder = await request(app)
+      .post('/api/purchase-orders')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ supplierId: defaultSupplierId, items: [{ productId: p1.id, quantity: 3, unitCost: '' }] });
+    expect(emptyCostOrder.status).toBe(400);
+
+    // Deactivating product after order is SENT blocks DELIVERED transition
+    const validOrder = await request(app)
+      .post('/api/purchase-orders')
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ supplierId: defaultSupplierId, items: [{ productId: p1.id, quantity: 5, unitCost: 10 }] });
+    expect(validOrder.status).toBe(201);
+
+    await request(app)
+      .patch(`/api/purchase-orders/${validOrder.body.id}/status`)
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ status: 'SENT' });
+
+    await request(app).delete(`/api/products/${p1.id}`).set('Authorization', `Bearer ${managerToken}`);
+
+    const deliverInactive = await request(app)
+      .patch(`/api/purchase-orders/${validOrder.body.id}/status`)
+      .set('Authorization', `Bearer ${managerToken}`)
+      .send({ status: 'DELIVERED' });
+    expect(deliverInactive.status).toBe(400);
+
+    const afterDeliver = await prisma.product.findUnique({ where: { id: p1.id } });
+    expect(afterDeliver.currentStock).toBe(10);
   });
 });

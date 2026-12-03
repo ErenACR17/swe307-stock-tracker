@@ -21,10 +21,19 @@ router.put('/:id', authenticate, requireRole('MANAGER'), async (req, res, next) 
   try {
     const id = parsePositiveInt(req.params.id, 'id');
     const { name, contactName, email, phone, leadTimeDays } = req.body;
+    if (name !== undefined && (typeof name !== 'string' || !name.trim())) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Supplier name cannot be empty.');
+    }
     const leadDays = leadTimeDays !== undefined ? parseNonNegativeInt(leadTimeDays, 'leadTimeDays') : undefined;
     res.json(await prisma.supplier.update({
       where: { id },
-      data: { name, contactName, email, phone, ...(leadDays !== undefined && { leadTimeDays: leadDays }) },
+      data: {
+        ...(name !== undefined && { name: name.trim() }),
+        contactName,
+        email,
+        phone,
+        ...(leadDays !== undefined && { leadTimeDays: leadDays }),
+      },
     }));
   } catch (err) { next(err); }
 });
