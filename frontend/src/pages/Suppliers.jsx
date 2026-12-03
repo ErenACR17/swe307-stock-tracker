@@ -78,23 +78,23 @@ export default function Suppliers() {
           <div className="form-grid" style={{ marginTop: 12 }}>
             <label>
               Name
-              <input value={form.name} onChange={set("name")} placeholder="Aegean Dairy" />
+              <input value={form.name} onChange={set("name")} placeholder="e.g. Aegean Dairy" />
             </label>
             <label>
               Contact person
-              <input value={form.contactName} onChange={set("contactName")} placeholder="Hasan Çelik" />
+              <input value={form.contactName} onChange={set("contactName")} placeholder="e.g. Hasan Çelik" />
             </label>
             <label>
               Email
-              <input type="email" value={form.email} onChange={set("email")} placeholder="orders@supplier.com" />
+              <input type="email" value={form.email} onChange={set("email")} placeholder="e.g. orders@supplier.com" />
             </label>
             <label>
               Phone
-              <input value={form.phone} onChange={set("phone")} placeholder="0232 000 00 01" />
+              <input value={form.phone} onChange={set("phone")} placeholder="e.g. 0232 000 00 01" />
             </label>
             <label>
               Lead time (days)
-              <input value={form.leadTimeDays} onChange={set("leadTimeDays")} inputMode="numeric" placeholder="2" />
+              <input value={form.leadTimeDays} onChange={set("leadTimeDays")} inputMode="numeric" placeholder="e.g. 2" />
             </label>
           </div>
           <Alert>{formError}</Alert>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api, errorMessage } from "../api/client.js";
 import { useLoad } from "../hooks/useLoad.js";
 import { Alert, Loading, STRATEGY_LABEL } from "../components/ui.jsx";
@@ -15,7 +15,9 @@ export default function ProductForm() {
   const { id } = useParams();
   const editing = !!id;
   const navigate = useNavigate();
-  const [form, setForm] = useState(empty);
+  const [params] = useSearchParams();
+  // "?barcode=" comes from the Stock Movement screen when a scanned code is unknown (UC5 4a).
+  const [form, setForm] = useState(() => ({ ...empty, barcode: editing ? "" : params.get("barcode") ?? "" }));
   const [loadedFor, setLoadedFor] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -33,7 +35,10 @@ export default function ProductForm() {
     setForm({
       ...empty,
       ...Object.fromEntries(
-        ["sku", "barcode", "name", "category", "unit", "unitPrice", "minStockLevel", "maxStockLevel", "reorderStrategy"].map((k) => [k, String(product[k])])
+        ["sku", "barcode", "name", "category", "unit", "unitPrice", "minStockLevel", "maxStockLevel", "reorderStrategy"].map((k) => [
+          k,
+          product[k] == null ? "" : String(product[k]), // a product without a barcode has null, not the text "null"
+        ])
       ),
       supplierId: product.supplierId == null ? "" : String(product.supplierId),
     });
@@ -43,7 +48,8 @@ export default function ProductForm() {
   const categories = [...new Set((products ?? []).map((p) => p.category))].sort();
 
   const validate = () => {
-    for (const [k, label] of [["name", "Name"], ["sku", "SKU"], ["barcode", "Barcode"], ["category", "Category"], ["unit", "Unit"]]) {
+    // The barcode is optional (UC2 step 2); everything else in this list is required.
+    for (const [k, label] of [["name", "Name"], ["sku", "SKU"], ["category", "Category"], ["unit", "Unit"]]) {
       if (!form[k].trim()) return `${label} is required.`;
     }
     const num = (v) => (v.trim() === "" ? NaN : Number(v));
@@ -64,7 +70,7 @@ export default function ProductForm() {
     if (problem) return;
     const body = {
       sku: form.sku.trim(),
-      barcode: form.barcode.trim(),
+      barcode: form.barcode.trim() || null, // empty -> no barcode (the column is UNIQUE, NULL)
       name: form.name.trim(),
       category: form.category.trim(),
       unit: form.unit.trim(),
@@ -98,19 +104,19 @@ export default function ProductForm() {
           <div className="form-grid">
             <label className="full">
               Name
-              <input value={form.name} onChange={set("name")} placeholder="Butter 250 g" />
+              <input value={form.name} onChange={set("name")} placeholder="e.g. Butter 250 g" />
             </label>
             <label>
               SKU
-              <input value={form.sku} onChange={set("sku")} placeholder="SUT-004" />
+              <input value={form.sku} onChange={set("sku")} placeholder="e.g. SUT-004" />
             </label>
             <label>
-              Barcode
-              <input value={form.barcode} onChange={set("barcode")} placeholder="2000000000015" inputMode="numeric" />
+              Barcode / QR value (optional)
+              <input value={form.barcode} onChange={set("barcode")} placeholder="e.g. 2000000000138" inputMode="numeric" />
             </label>
             <label>
               Category
-              <input value={form.category} onChange={set("category")} list="category-options" placeholder="Dairy" />
+              <input value={form.category} onChange={set("category")} list="category-options" placeholder="e.g. Dairy" />
               <datalist id="category-options">
                 {categories.map((c) => (
                   <option key={c} value={c} />
@@ -127,7 +133,7 @@ export default function ProductForm() {
             </label>
             <label>
               Unit price (TL)
-              <input value={form.unitPrice} onChange={set("unitPrice")} inputMode="decimal" placeholder="85.00" />
+              <input value={form.unitPrice} onChange={set("unitPrice")} inputMode="decimal" placeholder="e.g. 85.00" />
             </label>
             {editing ? (
               <label>
@@ -138,17 +144,17 @@ export default function ProductForm() {
             ) : (
               <label>
                 Initial stock
-                <input value={form.initialStock} onChange={set("initialStock")} inputMode="numeric" placeholder="0" />
+                <input value={form.initialStock} onChange={set("initialStock")} inputMode="numeric" placeholder="e.g. 10 (empty = 0)" />
                 <span className="hint">Saved as a Stock In movement (note: Opening stock).</span>
               </label>
             )}
             <label>
               Minimum stock
-              <input value={form.minStockLevel} onChange={set("minStockLevel")} inputMode="numeric" placeholder="4" />
+              <input value={form.minStockLevel} onChange={set("minStockLevel")} inputMode="numeric" placeholder="e.g. 4" />
             </label>
             <label>
               Maximum stock
-              <input value={form.maxStockLevel} onChange={set("maxStockLevel")} inputMode="numeric" placeholder="16" />
+              <input value={form.maxStockLevel} onChange={set("maxStockLevel")} inputMode="numeric" placeholder="e.g. 16" />
             </label>
             <label>
               Reorder strategy

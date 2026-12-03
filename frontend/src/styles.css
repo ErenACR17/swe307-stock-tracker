@@ -51,13 +51,22 @@ table.info { border-collapse: collapse; margin-top: 12px; }
 table.info th { text-align: left; padding: 8px 24px 8px 0; color: var(--muted); font-weight: 600; }
 table.info td { padding: 8px 0; }
 
+/* Phones: a compact top bar instead of the side menu. Row 1: name and user; row 2: the menu as one
+   line that scrolls sideways, so the page content starts near the top and the Save button stays reachable. */
 @media (max-width: 800px) {
   .app { flex-direction: column; }
-  .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 8px; border-right: 0; border-bottom: 1px solid var(--line); }
-  .brand { padding: 0 8px; }
-  .sidebar nav { flex-direction: row; flex-wrap: wrap; flex: 1; }
-  .user-box { margin: 0; }
+  .sidebar {
+    width: 100%; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "brand user" "nav nav";
+    align-items: center; gap: 4px 8px; padding: 8px; border-right: 0; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .brand { grid-area: brand; padding: 0 8px; }
+  .user-box { grid-area: user; margin: 0; padding: 0 4px; display: flex; flex-wrap: wrap; gap: 0 6px; justify-content: flex-end; font-size: 12px; }
+  .sidebar nav { grid-area: nav; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 4px; }
+  .sidebar nav::-webkit-scrollbar { display: none; }
+  .nav-item { white-space: nowrap; flex-shrink: 0; min-height: 40px; padding: 8px 12px; font-size: 14px; }
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-value { font-size: 26px; }
   .content { padding: 16px; }
 }
 
@@ -118,3 +127,20 @@ h2.section { margin: 8px 0 0; font-size: 18px; }
 .scanner-view { width: 100%; max-width: 360px; overflow: hidden; border-radius: 8px; background: #000; }
 .scanner-view video { width: 100%; display: block; }
 .scanner .scanner-msg { margin: 0; }
+
+/* ---- Dashboard panels (wireframe 2) ---- */
+.dash-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; align-items: start; }
+.panel { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.panel-head h2 { margin: 0; font-size: 17px; }
+.panel-head a { font-size: 14px; }
+.panel p { margin: 0; }
+.plain-list { list-style: none; margin: 0; padding: 0; }
+.plain-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #e4e7e9; font-size: 14px; }
+.plain-list li:first-child { border-top: 0; padding-top: 0; }
+.nowrap { white-space: nowrap; }
+label.inline-select { flex-direction: row; align-items: center; gap: 8px; }
+@media (max-width: 800px) {
+  .dash-grid { grid-template-columns: 1fr; }
+  .page-head { flex-wrap: wrap; }
+}

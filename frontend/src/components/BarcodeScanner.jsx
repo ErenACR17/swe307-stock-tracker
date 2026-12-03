@@ -11,7 +11,9 @@ import { useEffect, useRef, useState } from "react";
 // message and the parent keeps the manual barcode field and the product list working.
 
 const MESSAGES = {
-  denied: "Camera access was denied. Choose the product from the list or type the barcode.",
+  denied:
+    "Camera access was denied. To allow it, open the site settings of this page (the icon next to the address) " +
+    "and set Camera to Allow, then press Scan with camera again. Until then, choose the product from the list or type the barcode.",
   nocamera: "No camera was found on this device. Choose the product from the list or type the barcode.",
   insecure: "The camera needs a secure page (HTTPS or localhost). Choose the product from the list or type the barcode.",
   error: "The camera could not be started. Choose the product from the list or type the barcode.",
