@@ -1,6 +1,6 @@
 # Screen List and Wireframes (Frontend / UX – Yusuf Sever)
 
-Status: v0.1 · Sources: `docs/api-endpoints.md` and `docs/database-schema.md` (PR #1), `docs/report/5.6-use-cases-user-stories.md` and `docs/demo/demo-data-and-scenario.md` (PR #2)
+Status: v1.0 · Sources: `docs/api-endpoints.md` and `docs/database-schema.md` (PR #1), `docs/report/5.6-use-cases-user-stories.md` and `docs/demo/demo-data-and-scenario.md` (PR #2)
 
 Wireframes: 10 screens on the Design canvas. Navigation between screens works in Play mode. Mock data: `mock-data.json`. Field names are the same as in the API contract. Content follows the demo data set (Yıldız Market), with product, supplier and category names translated to English.
 

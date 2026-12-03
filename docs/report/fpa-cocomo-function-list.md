@@ -13,7 +13,7 @@ The count follows the IFPUG method: data functions (ILF, EIF) and transactional 
 
 | # | ILF | Content (from the database schema) | RET | DET | Complexity | Weight |
 |---|-----|-------------------------------------|-----|-----|------------|--------|
-| D1 | User | id, name, email, password hash, role, created at | 1 | 6 | Low | 7 |
+| D1 | User | id, name, email, password hash, role, is active, created at | 1 | 7 | Low | 7 |
 | D2 | Supplier | id, name, contact name, email, phone, lead time, created / updated at | 1 | 8 | Low | 7 |
 | D3 | Product | id, SKU, barcode, name, category, unit, unit price, current stock, min / max level, reorder strategy, supplier, active flag, created / updated at | 1 | 15 | Low | 7 |
 | D4 | StockMovement | id, product, user, type, quantity, note, created at | 1 | 7 | Low | 7 |
