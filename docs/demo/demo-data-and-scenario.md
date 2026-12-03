@@ -2,7 +2,7 @@
 
 Owner: Business Analyst (Efe Muhammed Orhan) · Status: final
 Files in this folder:
-- `seed.js` – loads the demo data into the database (proposed location: `backend/prisma/seed.js`)
+- `backend/prisma/seed.js` – loads the demo data into the database (the earlier copy in this folder was removed)
 - `demo-qr-labels.pdf` – printable QR labels for the 12 demo products
 
 The data follows `docs/database-schema.md` (Prisma schema). The demo business is fictional. Product, supplier and category names and notes are in English, the same as in the wireframes and `frontend/src/mock/mock-data.json`.
@@ -48,7 +48,7 @@ Phone numbers and e-mail addresses are placeholders (`.example` domain).
 | TMZ-003 | Trash Bags (roll) | pack | 40.00 | 20 | 8 | 36 | LEAD_TIME_CONSUMPTION | Marmara Cleaning Supplies | OK – on an open order |
 | TMZ-004 | Liquid Hand Soap 1 L | pcs | 75.00 | 10 | 4 | 24 | FIXED_MIN_MAX | Marmara Cleaning Supplies | OK |
 
-Barcodes are `2000000000015` … `2000000000121` (see `seed.js`). They use GS1 prefix 20, which is reserved for in-store codes, so they do not clash with real products, and end with a valid EAN-13 check digit, so they can also be printed as EAN-13 barcodes. The QR labels in `demo-qr-labels.pdf` contain the same values.
+Barcodes are `2000000000015` … `2000000000121` (see `backend/prisma/seed.js`). They use GS1 prefix 20, which is reserved for in-store codes, so they do not clash with real products, and end with a valid EAN-13 check digit, so they can also be printed as EAN-13 barcodes. The QR labels in `demo-qr-labels.pdf` contain the same values.
 
 ## 5. History Created by the Seed (last 14 days)
 
@@ -85,6 +85,6 @@ The scenario follows the main use cases in the order a real working day would. *
 
 ## 7. Notes
 
-- Run `seed.js` only on a local or demo database: it deletes existing data first.
+- Run `backend/prisma/seed.js` only on a local or demo database: it deletes existing data first.
 - The suggested quantity for DAILY_CONSUMPTION depends on the exact 7-day window used by the backend, so step 6 gives no fixed number for Milk.
 - Open alerts store the stock at their last update, as described in `docs/database-schema.md` (the Observer creates or updates the open alert).

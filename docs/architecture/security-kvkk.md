@@ -26,7 +26,7 @@ This section collects the security and privacy decisions that were spread across
 | System users (activity) | `user_id` in movements, `created_by_id` in orders, with timestamps | Audit trail: who changed the stock and when | `stock_movements`, `purchase_orders` |
 | Supplier contact persons | `contact_name`, `email`, `phone` | Contacting the supplier to place and follow up purchase orders | `suppliers` |
 
-**Not collected:** national ID numbers, home addresses, birth dates, payment card data or any special-category data (KVKK Art. 6). The fact-finding survey (5.4) was anonymous. The live demo uses only fictional demo data (`docs/demo/seed.js`).
+**Not collected:** national ID numbers, home addresses, birth dates, payment card data or any special-category data (KVKK Art. 6). The fact-finding survey (5.4) was anonymous. The live demo uses only fictional demo data (`backend/prisma/seed.js`).
 
 ## 3. KVKK compliance (Law No. 6698)
 
@@ -51,7 +51,7 @@ This section collects the security and privacy decisions that were spread across
 
 Render has no region in Türkiye, so the database is outside the country. Under KVKK Art. 9, as amended by Law No. 7499 (in force since 1 June 2024), storing personal data on a server abroad counts as a transfer abroad and needs an adequacy decision, an appropriate safeguard such as a standard contract notified to the Authority, or one of the occasional exceptions.
 
-- **Live demo:** the database holds only fictional demo data (`docs/demo/seed.js`). No real person's data is stored, so no personal data is transferred abroad.
+- **Live demo:** the database holds only fictional demo data (`backend/prisma/seed.js`). No real person's data is stored, so no personal data is transferred abroad.
 - **Real use by a business:** the business, as data controller, must either move the system to a server in Türkiye or sign the KVKK standard contract with the hosting provider and notify the Authority.
 
 **Why this does not contradict the decision matrix (5.9):** Alternative C (BaaS) was criticised for keeping data with a foreign provider. The difference is portability: our system is a standard Node.js application with a plain PostgreSQL database, so it can be moved to a server in Türkiye without code changes. With a BaaS platform, authentication, database rules and business logic are tied to the provider and are hard to move.
