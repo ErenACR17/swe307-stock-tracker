@@ -1,0 +1,88 @@
+erDiagram
+    USERS ||--o{ STOCK_MOVEMENTS : records
+    USERS ||--o{ PURCHASE_ORDERS : creates
+    SUPPLIERS |o--o{ PRODUCTS : supplies
+    SUPPLIERS ||--o{ PURCHASE_ORDERS : receives
+    PRODUCTS ||--o{ STOCK_MOVEMENTS : tracks
+    PRODUCTS ||--o{ PURCHASE_ORDER_ITEMS : included_in
+    PRODUCTS ||--o{ LOW_STOCK_ALERTS : triggers
+    PURCHASE_ORDERS ||--|{ PURCHASE_ORDER_ITEMS : contains
+
+    USERS {
+        int id PK
+        string name
+        string email UK
+        string password_hash
+        enum role "MANAGER | STAFF"
+        boolean is_active
+        timestamp created_at
+    }
+
+    SUPPLIERS {
+        int id PK
+        string name
+        string contact_name
+        string email
+        string phone
+        int lead_time_days
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    PRODUCTS {
+        int id PK
+        string sku UK
+        string barcode UK
+        string name
+        string category
+        string unit "kg | L | pcs | pack"
+        decimal unit_price
+        int current_stock
+        int min_stock_level
+        int max_stock_level
+        enum reorder_strategy "FIXED_MIN_MAX | DAILY_CONSUMPTION | LEAD_TIME_CONSUMPTION"
+        int supplier_id FK
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    STOCK_MOVEMENTS {
+        int id PK
+        int product_id FK
+        int user_id FK
+        enum type "IN | OUT | WRITE_OFF"
+        int quantity
+        string note
+        timestamp created_at
+    }
+
+    PURCHASE_ORDERS {
+        int id PK
+        int supplier_id FK
+        int created_by_id FK
+        enum status "DRAFT | SENT | CONFIRMED | DELIVERED | CANCELLED"
+        decimal total_amount
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    PURCHASE_ORDER_ITEMS {
+        int id PK
+        int order_id FK
+        int product_id FK
+        int quantity
+        decimal unit_cost
+    }
+
+    LOW_STOCK_ALERTS {
+        int id PK
+        int product_id FK
+        int current_stock
+        int min_stock_level
+        int suggested_quantity
+        enum strategy_used "FIXED_MIN_MAX | DAILY_CONSUMPTION | LEAD_TIME_CONSUMPTION"
+        boolean is_resolved
+        timestamp created_at
+        timestamp resolved_at
+    }
