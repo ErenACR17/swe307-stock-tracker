@@ -12,10 +12,10 @@ function errorHandler(err, req, res, next) {
     return res.status(409).json({ error: 'CONFLICT', message: `Duplicate value for ${field}.` });
   }
   if (err.code === 'P2003') {
-    const msg = req.method === 'DELETE'
-      ? 'Resource is referenced by other records and cannot be deleted.'
-      : 'Referenced record does not exist (foreign key constraint failed).';
-    return res.status(409).json({ error: 'CONFLICT', message: msg });
+    if (req.method === 'DELETE') {
+      return res.status(409).json({ error: 'CONFLICT', message: 'Resource is referenced by other records and cannot be deleted.' });
+    }
+    return res.status(404).json({ error: 'NOT_FOUND', message: 'Referenced record was not found.' });
   }
   if (err.code === 'P2025') {
     return res.status(404).json({ error: 'NOT_FOUND', message: 'Requested resource was not found.' });

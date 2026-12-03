@@ -9,7 +9,7 @@ router.post('/login', async (req, res, next) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) throw new AppError(400, 'VALIDATION_ERROR', 'Email and password are required.');
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findFirst({ where: { email: { equals: String(email).trim(), mode: 'insensitive' } } });
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
       throw new AppError(401, 'UNAUTHORIZED', 'Invalid email or password.');
     }
