@@ -10,7 +10,7 @@ Status: **decided – 30 Nov 2026** · Owner: System Architect
 | ORM            | Prisma                         | The schema file doubles as the database design document; type-safe queries; simple migrations. |
 | Database       | PostgreSQL                     | Data is relational (product – stock movement – supplier – purchase order); transactions keep stock levels consistent when several movements happen at once. |
 | Authentication | JWT + bcrypt, roles Manager / Staff | Stateless and simple; role-based access control supports KVKK data minimisation. |
-| Deployment     | Docker Compose (local), Render – Frankfurt, EU Central (live demo) | Same setup on every member's machine; free tier is enough for the demo; maps directly to the deployment diagram. |
+| Deployment     | Local: Node.js + PostgreSQL installed on each machine (see README); live demo: Render – Frankfurt, EU Central | Same setup on every member's machine; free tier is enough for the demo; maps directly to the deployment diagram. |
 
 ## Repository conventions
 

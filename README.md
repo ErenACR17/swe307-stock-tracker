@@ -25,7 +25,7 @@ Decided on 30 Nov 2026 by the System Architect – details and reasons in `docs/
 | ORM | Prisma |
 | Database | PostgreSQL |
 | Authentication | JWT + bcrypt, roles: Manager / Staff |
-| Deployment | Docker Compose (local), Render or Railway (live demo) |
+| Deployment | Local: Node.js + PostgreSQL on each machine; live demo: Render – Frankfurt, EU Central |
 | Version control | Git + GitHub (feature branches, Pull Requests) |
 
 ## Repository Structure
