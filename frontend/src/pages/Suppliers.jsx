@@ -18,7 +18,8 @@ export default function Suppliers() {
   const open = (s) => {
     setNotice("");
     setFormError("");
-    setForm(s ? { id: s.id, name: s.name, contactName: s.contactName, email: s.email, phone: s.phone, leadTimeDays: String(s.leadTimeDays) } : { ...blank });
+    // Empty contact fields can come back as null from the API: the form always works with strings.
+    setForm(s ? { id: s.id, name: s.name, contactName: s.contactName ?? "", email: s.email ?? "", phone: s.phone ?? "", leadTimeDays: String(s.leadTimeDays) } : { ...blank });
   };
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 

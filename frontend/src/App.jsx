@@ -3,7 +3,6 @@ import { RequireAuth } from "./auth/guards.jsx";
 import Layout from "./components/Layout.jsx";
 import Login from "./pages/Login.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
-import Placeholder from "./pages/Placeholder.jsx";
 import Products from "./pages/Products.jsx";
 import ProductForm from "./pages/ProductForm.jsx";
 import MovementNew from "./pages/MovementNew.jsx";
@@ -15,7 +14,7 @@ import History from "./pages/History.jsx";
 import { Forbidden, NotFound } from "./pages/Messages.jsx";
 import { screens } from "./screens.js";
 
-// One page per route in src/screens.js. A route without a page would show the Placeholder.
+// One page per route in src/screens.js.
 const pages = {
   "/": Dashboard,
   "/products": Products,
@@ -40,7 +39,7 @@ export default function App() {
             <Route
               key={s.path}
               path={s.path}
-              element={<RequireAuth roles={s.roles}>{Page ? <Page /> : <Placeholder screen={s} />}</RequireAuth>}
+              element={<RequireAuth roles={s.roles}><Page /></RequireAuth>}
             />
           );
         })}
