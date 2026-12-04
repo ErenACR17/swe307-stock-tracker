@@ -5,7 +5,7 @@ sequenceDiagram
   autonumber
   actor Staff
   participant UI as React SPA<br/>(Stock Movement screen)
-  participant API as Express API<br/>(auth middleware + route)
+  participant API as Express API<br/>(middleware, route, controller)
   participant SS as StockService
   participant DB as Prisma / PostgreSQL
   participant AS as AlertService<br/>(StockObserver)
@@ -14,6 +14,7 @@ sequenceDiagram
   Staff->>UI: select product (list or QR scan), type OUT, qty 6, note
   UI->>API: POST /api/stock-movements {productId, type, quantity, note} + JWT
   API->>API: verify JWT & user.isActive (401 if deactivated)
+  API->>API: controller checks productId, type, quantity, note (400 if invalid)
   API->>SS: recordMovement(userId, productId, OUT, 6, note)
   SS->>DB: BEGIN transaction
   SS->>DB: atomic UPDATE products SET currentStock -= 6 WHERE id = pid AND isActive = true AND currentStock >= 6
@@ -26,7 +27,8 @@ sequenceDiagram
   else stock updated
     SS->>DB: INSERT stock_movements
     SS->>DB: COMMIT
-    SS->>AS: onStockChanged(product)  [Observer]
+    SS->>SS: notify(productId)
+    SS->>AS: onStockChanged(productId)  [Observer]
     alt currentStock <= minStockLevel
       AS->>RS: suggest(product)
       RS->>RS: pick strategy by product.reorderStrategy

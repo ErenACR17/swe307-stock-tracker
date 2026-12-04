@@ -61,12 +61,12 @@ An output is an EO when it contains calculated (derived) data.
 
 | # | EQ | UC | FTRs | FTR | DET | Complexity | Weight |
 |---|----|----|------|-----|-----|------------|--------|
-| T15 | Product list (search, category, low-stock filter) | UC2 | Product, Supplier | 2 | 16 | Average | 4 |
+| T15 | Product list (search, category, low-stock filter) | UC13, UC2 | Product, Supplier | 2 | 16 | Average | 4 |
 | T16 | Look up product by barcode / QR | UC5 | Product | 1 | 9 | Low | 3 |
 | T17 | Supplier list | UC3 | Supplier | 1 | 7 | Low | 3 |
 | T18 | Movement history (product and type filter) | UC12 | StockMovement, Product, User | 3 | 10 | Average | 4 |
 | T19 | Low-stock alert list | UC6 | LowStockAlert, Product | 2 | 12 | Average | 4 |
-| T20 | Purchase order list with lines | UC9 | PurchaseOrder, Supplier, Product, User | 4 | 14 | High | 6 |
+| T20 | Purchase order list with lines | UC14, UC9 | PurchaseOrder, Supplier, Product, User | 4 | 14 | High | 6 |
 | | **Total (6 EQs)** | | | | | | **24** |
 
 **Not counted:** `GET /api/health` and `GET /api/auth/me` are technical functions the user does not request. Log out only deletes the token in the browser. Loading a single product or order into the edit screen is part of T3 / T20, not a separate inquiry.

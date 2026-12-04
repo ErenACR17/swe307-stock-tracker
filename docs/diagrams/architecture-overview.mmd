@@ -1,0 +1,26 @@
+flowchart TB
+  subgraph Client["Presentation tier – React SPA (Vite)"]
+    UI["Pages: Dashboard, Products, Record movement,<br/>Alerts, Orders, Suppliers, History"]
+    QR["QR / barcode scanner (html5-qrcode)"]
+    AC["API client (JWT in the Authorization header)"]
+    QR --> UI
+    UI --> AC
+  end
+  subgraph Server["Application tier – Node.js + Express REST API"]
+    R["Routes + middleware<br/>(JWT auth, role check, JSON errors)"] --> C["Controllers<br/>(check input, shape response)"]
+    C --> PS["ProductService"]
+    C --> SS["StockService<br/>(Observer subject)"]
+    C --> POS["PurchaseOrderService"]
+    C --> OS["SupplierService · AuthService<br/>UserService · DashboardService"]
+    C --> RS["ReorderSuggestion<br/>(Strategy context)"]
+    PS -- "opening stock" --> SS
+    POS -- "IN movement per line" --> SS
+    SS -- "notify(productId)" --> AS["AlertService<br/>(StockObserver)"]
+    AS -- "suggest()" --> RS
+    PS & SS & POS & OS & AS & RS --> REP["Repository: Prisma Client"]
+  end
+  subgraph Data["Data tier"]
+    DB[("PostgreSQL 16")]
+  end
+  AC -- "HTTPS / JSON" --> R
+  REP -- "SQL" --> DB

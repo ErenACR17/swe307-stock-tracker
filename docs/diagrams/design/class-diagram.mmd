@@ -37,6 +37,7 @@ classDiagram
     +email: String
     -passwordHash: String
     +role: Role
+    +isActive: Boolean
     +createdAt: DateTime
   }
   class Supplier {
@@ -79,7 +80,6 @@ classDiagram
     +totalAmount: Decimal
     +createdAt: DateTime
     +updatedAt: DateTime
-    +canMoveTo(next: OrderStatus) Boolean
     +calculateTotal() Decimal
   }
   class PurchaseOrderItem {
@@ -101,26 +101,35 @@ classDiagram
     +resolvedAt: DateTime
   }
 
+  class ProductService {
+    <<service>>
+    +create(data, openingStock, userId) Product
+    +update(id, changes) Product
+    +deactivate(id) Product
+  }
   class StockService {
     <<service>>
     -observers: StockObserver[]
     +recordMovement(userId, productId, type, qty, note) StockMovement
+    +applyMovement(tx, movement) StockMovement
     +subscribe(o: StockObserver) void
-    -notify(product: Product) void
+    +notify(productId: Int) Boolean
   }
   class StockObserver {
     <<interface>>
-    +onStockChanged(product: Product) void
+    +onStockChanged(productId: Int) Boolean
   }
   class AlertService {
     <<service>>
-    +onStockChanged(product: Product) void
-    +resolve(alertId: Int) void
+    +onStockChanged(productId: Int) Boolean
+    +listAlerts(resolved) LowStockAlert[]
+    +resolve(alertId: Int) LowStockAlert
   }
   class ReorderSuggestion {
     <<service>>
     -strategies: Map~ReorderStrategyType, ReorderStrategy~
-    +suggest(product: Product) Int
+    +suggest(product, override) Suggestion
+    +suggestionsForLowStock(override) Suggestion[]
   }
   class ReorderStrategy {
     <<interface>>
@@ -138,8 +147,9 @@ classDiagram
   class PurchaseOrderService {
     <<service>>
     +create(managerId, supplierId, items) PurchaseOrder
-    +changeStatus(orderId, next: OrderStatus) PurchaseOrder
-    -receiveDelivery(order: PurchaseOrder) void
+    +changeStatus(orderId, next: OrderStatus, userId) PurchaseOrder
+    +canMoveTo(current, next: OrderStatus) Boolean
+    -receiveDelivery(tx, order, userId) void
   }
 
   User "1" --> "0..*" StockMovement : records
@@ -161,3 +171,4 @@ classDiagram
   ReorderStrategy <|.. LeadTimeConsumptionStrategy
   StockService ..> StockMovement : saves
   PurchaseOrderService ..> StockService : IN movement per line on delivery
+  ProductService ..> StockService : opening stock as IN movement
