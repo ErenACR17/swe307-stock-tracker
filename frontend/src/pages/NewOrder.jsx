@@ -27,7 +27,9 @@ export default function NewOrder() {
 
   const linesFor = (sid) => {
     const suggested = (suggestions.data ?? [])
-      .filter((s) => String(s.supplierId) === String(sid))
+      // A suggestion of 0 (e.g. no sales in the last 7 days) is listed on the Alerts screen but not pre-filled,
+      // because an order line needs a quantity above 0.
+      .filter((s) => String(s.supplierId) === String(sid) && s.suggestedQuantity > 0)
       .map((s) => {
         const p = (products.data ?? []).find((x) => x.id === s.productId);
         return { productId: String(s.productId), quantity: String(s.suggestedQuantity), unitCost: defaultCost(p) };

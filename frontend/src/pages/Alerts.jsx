@@ -132,7 +132,11 @@ export default function Alerts() {
                         Stock {s.currentStock} / min {s.minStockLevel}
                       </td>
                       <td style={{ paddingRight: 24 }}>
-                        <b>Order {s.suggestedQuantity}</b>
+                        {s.suggestedQuantity > 0 ? (
+                          <b>Order {s.suggestedQuantity}</b>
+                        ) : (
+                          <span className="muted">No suggestion (no use in the last 7 days); set the quantity by hand</span>
+                        )}
                       </td>
                       <td className="muted">{STRATEGY_LABEL[s.strategyUsed] ?? s.strategyUsed}</td>
                     </tr>
