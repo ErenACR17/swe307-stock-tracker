@@ -5,7 +5,7 @@ sequenceDiagram
   autonumber
   actor Manager
   participant UI as React SPA<br/>(Purchase Orders screen)
-  participant API as Express API<br/>(auth middleware + route)
+  participant API as Express API<br/>(middleware, route, controller)
   participant POS as PurchaseOrderService
   participant SS as StockService
   participant DB as Prisma / PostgreSQL
@@ -17,7 +17,7 @@ sequenceDiagram
   alt role is STAFF
     API-->>UI: 403 FORBIDDEN
   else role is MANAGER
-    API->>POS: changeStatus(4, DELIVERED)
+    API->>POS: changeStatus(4, DELIVERED, userId)
     POS->>DB: load order with items
     DB-->>POS: order (status SENT), 2 items
     POS->>POS: canMoveTo(DELIVERED)?
@@ -28,7 +28,7 @@ sequenceDiagram
       POS->>DB: BEGIN transaction
       POS->>DB: atomic UPDATE purchase_orders SET status = DELIVERED WHERE id = 4 AND status = prev
       loop for each order item
-        POS->>SS: add IN movement (productId, quantity, note: Order #4 received)
+        POS->>SS: applyMovement(tx, IN, productId, quantity, note: Order #4 received)
         SS->>DB: atomic UPDATE products SET currentStock += qty WHERE id = productId AND isActive = true
         alt product is inactive (0 rows updated)
           SS->>DB: ROLLBACK (order keeps previous status, no movements saved)
@@ -39,8 +39,8 @@ sequenceDiagram
         end
       end
       POS->>DB: COMMIT (on any DB error: ROLLBACK, order keeps its status)
-      loop for each changed product
-        SS->>AS: onStockChanged(product)  [Observer]
+      loop for each changed product (POS calls notify(productId))
+        SS->>AS: onStockChanged(productId)  [Observer]
         AS->>DB: resolve open alert if stock > minStockLevel
       end
       POS-->>API: updated order

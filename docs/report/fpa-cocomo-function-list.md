@@ -1,7 +1,7 @@
 # 5.5 Effort Estimation – Function Point Analysis (FPA) and COCOMO
 
 Owner: Project Manager (Eren Acar) · Part of section 5.5; the WBS, PERT network and Gantt chart are in [5.5-project-plan.md](5.5-project-plan.md).
-Sources: use cases UC1–UC12 in [5.6](5.6-use-cases-user-stories.md), entities in [`docs/database-schema.md`](../database-schema.md), endpoints in [`docs/api-endpoints.md`](../api-endpoints.md).
+Sources: use cases UC1–UC14 in [5.6](5.6-use-cases-user-stories.md), entities in [`docs/database-schema.md`](../database-schema.md), endpoints in [`docs/api-endpoints.md`](../api-endpoints.md).
 
 The count follows the IFPUG method: data functions (ILF, EIF) and transactional functions (EI, EO, EQ) are identified from the user's point of view, rated Low / Average / High by their DETs, RETs and FTRs, and weighted with the standard IFPUG weights.
 
@@ -61,12 +61,12 @@ An output is an EO when it contains calculated (derived) data.
 
 | # | EQ | UC | FTRs | FTR | DET | Complexity | Weight |
 |---|----|----|------|-----|-----|------------|--------|
-| T15 | Product list (search, category, low-stock filter) | UC2 | Product, Supplier | 2 | 16 | Average | 4 |
+| T15 | Product list (search, category, low-stock filter) | UC13, UC2 | Product, Supplier | 2 | 16 | Average | 4 |
 | T16 | Look up product by barcode / QR | UC5 | Product | 1 | 9 | Low | 3 |
 | T17 | Supplier list | UC3 | Supplier | 1 | 7 | Low | 3 |
 | T18 | Movement history (product and type filter) | UC12 | StockMovement, Product, User | 3 | 10 | Average | 4 |
 | T19 | Low-stock alert list | UC6 | LowStockAlert, Product | 2 | 12 | Average | 4 |
-| T20 | Purchase order list with lines | UC9 | PurchaseOrder, Supplier, Product, User | 4 | 14 | High | 6 |
+| T20 | Purchase order list with lines | UC14, UC9 | PurchaseOrder, Supplier, Product, User | 4 | 14 | High | 6 |
 | | **Total (6 EQs)** | | | | | | **24** |
 
 **Not counted:** `GET /api/health` and `GET /api/auth/me` are technical functions the user does not request. Log out only deletes the token in the browser. Loading a single product or order into the edit screen is part of T3 / T20, not a separate inquiry.
