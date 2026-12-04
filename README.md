@@ -44,8 +44,7 @@ swe307-stock-tracker/
     ├── demo/         # Demo data, demo scenario, seed script, QR labels
     ├── ui/           # Screen list
     ├── report/       # Report sections 5.1 – 5.15
-    ├── diagrams/     # UML, DFD, ER and architecture diagrams, wireframes
-    └── slides-video/ # Presentation and demo video material
+    └── diagrams/     # UML, DFD, ER and architecture diagrams, wireframes
 ```
 
 ## Getting Started
@@ -134,7 +133,7 @@ The full Role and Contribution Matrix is in the project report (`docs/report`).
 
 ## Documentation
 
-All report sections, diagrams and presentation material are stored in the `docs/` folder.
+All report sections and diagrams are stored in the `docs/` folder. The presentation slides and the demo video are submitted separately.
 
 ## AI Usage
 
