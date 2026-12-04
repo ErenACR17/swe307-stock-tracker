@@ -120,7 +120,7 @@ Each of the 14 general system characteristics is rated 0 (no influence) to 5 (st
 | 8 | Online update | 3 | All ILFs updated online inside transactions (NFR-D1) |
 | 9 | Complex processing | 3 | Reorder strategies, order state machine, role checks |
 | 10 | Reusability | 2 | Layered services (Observer, Strategy) reusable inside the app |
-| 11 | Installation ease | 2 | Docker Compose setup and seed script |
+| 11 | Installation ease | 2 | npm install, Prisma migrations and a seed script (README Getting Started); live demo on Render |
 | 12 | Operational ease | 1 | No automated backup or recovery |
 | 13 | Multiple sites | 0 | Single location (5.2) |
 | 14 | Facilitate change | 2 | Reorder strategy and thresholds configurable per product |
