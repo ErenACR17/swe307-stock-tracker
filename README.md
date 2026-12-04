@@ -70,7 +70,8 @@ createdb stock_tracker
 cd backend
 npm install
 cp .env.example .env      # set DATABASE_URL and JWT_SECRET
-npx prisma migrate dev    # creates the tables from prisma/schema.prisma
+npx prisma migrate deploy # creates the tables from prisma/migrations
+npx prisma generate       # builds the Prisma client (npm install normally does this already)
 node prisma/seed.js       # loads the demo data (deletes existing data first)
 npm start
 ```

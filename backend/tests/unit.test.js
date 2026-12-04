@@ -1,7 +1,7 @@
 const request = require('supertest');
 const app = require('../src/app');
 const prisma = require('../src/prisma');
-const { calculateSuggestedQuantity } = require('../src/patterns/reorderStrategy');
+const { calculateSuggestedQuantity } = require('../src/services/reorderSuggestion');
 
 let managerToken;
 let managerId;
