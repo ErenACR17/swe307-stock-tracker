@@ -1,7 +1,7 @@
 # 5.5 Effort Estimation – Function Point Analysis (FPA) and COCOMO
 
 Owner: Project Manager (Eren Acar) · Part of section 5.5; the WBS, PERT network and Gantt chart are in [5.5-project-plan.md](5.5-project-plan.md).
-Sources: use cases UC1–UC12 in [5.6](5.6-use-cases-user-stories.md), entities in [`docs/database-schema.md`](../database-schema.md), endpoints in [`docs/api-endpoints.md`](../api-endpoints.md).
+Sources: use cases UC1–UC14 in [5.6](5.6-use-cases-user-stories.md), entities in [`docs/database-schema.md`](../database-schema.md), endpoints in [`docs/api-endpoints.md`](../api-endpoints.md).
 
 The count follows the IFPUG method: data functions (ILF, EIF) and transactional functions (EI, EO, EQ) are identified from the user's point of view, rated Low / Average / High by their DETs, RETs and FTRs, and weighted with the standard IFPUG weights.
 
