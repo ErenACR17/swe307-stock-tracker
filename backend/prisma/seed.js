@@ -2,7 +2,7 @@
  * Demo data seed for the Small Business Inventory and Order Tracking System.
  * Requires: @prisma/client, bcryptjs. Matches the Prisma schema in docs/database-schema.md.
  *
- * Run (after `npx prisma migrate dev`):  node prisma/seed.js
+ * Run (after `npx prisma migrate deploy`):  node prisma/seed.js
  * The script deletes existing data first, so use it only on a local / demo database.
  */
 const { PrismaClient } = require("@prisma/client");
