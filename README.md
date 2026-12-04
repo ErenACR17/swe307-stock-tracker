@@ -5,6 +5,8 @@
 
 A web application that helps small businesses manage products, suppliers and stock movements from a single dashboard. It replaces manual spreadsheets, warns the owner before items run out, and tracks supplier purchase orders from creation to delivery.
 
+**Live demo:** https://codehub-stock-tracker.onrender.com (log in with a [demo account](#demo-accounts); on a phone, the camera scanning works here because the site uses HTTPS). It runs on Render's free tier: after 15 minutes without traffic the API sleeps, so the first request can take about a minute.
+
 ## Features
 
 - **Product and stock management:** add, edit and list products; record stock in, stock out and write-offs.
@@ -91,7 +93,7 @@ The application is then available at `http://localhost:5173` (Vite default port)
 
 ### Demo accounts
 
-Created by the seed script (`backend/prisma/seed.js`), for the local / demo database only:
+Created by the seed script (`backend/prisma/seed.js`), for the local database and the live demo only:
 
 | Name | E-mail | Role | Password |
 |---|---|---|---|
@@ -107,6 +109,18 @@ The backend tests run against the database from step 2, so PostgreSQL must be ru
 cd backend
 npm test
 ```
+
+## Live Demo Deployment (Render)
+
+Three services in the Frankfurt (EU Central) region, all on the free plan, deployed from this public repository (Render account of Yusuf Sever):
+
+| Service | Render type | Settings |
+|---|---|---|
+| `stock-tracker-db` | PostgreSQL 16 | Free; expires on 3 January 2027 |
+| `codehub-stock-tracker-api` – https://codehub-stock-tracker-api.onrender.com | Web Service (Node) | Root `backend`; build `npm install && npx prisma generate && npx prisma migrate deploy`; start `npm start`; variables `DATABASE_URL` (internal URL of the database), `JWT_SECRET`, `NODE_VERSION=22`, `CORS_ORIGIN=https://codehub-stock-tracker.onrender.com` |
+| `codehub-stock-tracker` – https://codehub-stock-tracker.onrender.com | Static Site | Root `frontend`; build `npm install && npm run build`; publish `dist`; variables `VITE_API_URL=https://codehub-stock-tracker-api.onrender.com/api`, `VITE_USE_MOCK=false`; rewrite rule `/*` → `/index.html` (for page reloads with React Router) |
+
+The demo data was loaded once with `DATABASE_URL="<external URL>" node prisma/seed.js` (the seed deletes existing data, so it is not part of the build). Because the services use a public repository URL, Render does not deploy new commits automatically: after a merge into `main`, open the API and the Static Site in Render and choose **Manual Deploy → Deploy latest commit** (ask Yusuf).
 
 ## Team and Roles
 
